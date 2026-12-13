@@ -35,7 +35,7 @@ function register_update_checker(): void {
 
 	$api = \YahnisElsts\PluginUpdateChecker\v5\PucFactory::buildUpdateChecker( REPOSITORY, FILE, 'isudev-shop-stats' )->getVcsApi();
 
-	if ( \is_object( $api ) && \method_exists( $api, 'enableReleaseAssets' ) ) {
+	if ( \method_exists( $api, 'enableReleaseAssets' ) ) {
 		$api->enableReleaseAssets();
 	}
 }
