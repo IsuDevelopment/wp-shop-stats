@@ -200,7 +200,8 @@
 		config.clicks.forEach(([selector, name, value]) => {
 			const element = (value === 'value') === (event.type === 'change') && event.target.closest?.(selector);
 
-			if (!element) {
+			// Switching a filter off is not interest in it.
+			if (!element || (element.type === 'checkbox' && event.type === 'change' && !element.checked)) {
 				return;
 			}
 

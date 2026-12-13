@@ -275,17 +275,22 @@ function step_name( int $step ): string {
  */
 function label_name( string $label ): string {
 	$names = [
-		'related'    => \__( 'Related products', 'isudev-shop-stats' ),
-		'upsell'     => \__( 'Upsells', 'isudev-shop-stats' ),
-		'cross-sell' => \__( 'Cross-sells', 'isudev-shop-stats' ),
-		'gallery'    => \__( 'Product gallery', 'isudev-shop-stats' ),
-		'option'     => \__( 'Option chosen', 'isudev-shop-stats' ),
-		'details'    => \__( 'Product details', 'isudev-shop-stats' ),
-		'sort'       => \__( 'Sorting', 'isudev-shop-stats' ),
-		'filter'     => \__( 'Filter', 'isudev-shop-stats' ),
-		'shipping'   => \__( 'Shipping method', 'isudev-shop-stats' ),
-		'payment'    => \__( 'Payment method', 'isudev-shop-stats' ),
-		'direct'     => \__( 'Direct', 'isudev-shop-stats' ),
+		'related'          => \__( 'Related products', 'isudev-shop-stats' ),
+		'upsell'           => \__( 'Upsells', 'isudev-shop-stats' ),
+		'cross-sell'       => \__( 'Cross-sells', 'isudev-shop-stats' ),
+		'gallery'          => \__( 'Product gallery', 'isudev-shop-stats' ),
+		'option'           => \__( 'Option chosen', 'isudev-shop-stats' ),
+		'details'          => \__( 'Product details', 'isudev-shop-stats' ),
+		'sort'             => \__( 'Sorting', 'isudev-shop-stats' ),
+		'sort: date'       => \__( 'Sorting: newest', 'isudev-shop-stats' ),
+		'sort: popularity' => \__( 'Sorting: bestsellers', 'isudev-shop-stats' ),
+		'sort: rating'     => \__( 'Sorting: rating', 'isudev-shop-stats' ),
+		'sort: price'      => \__( 'Sorting: cheapest', 'isudev-shop-stats' ),
+		'sort: price-desc' => \__( 'Sorting: most expensive', 'isudev-shop-stats' ),
+		'filter'           => \__( 'Filter', 'isudev-shop-stats' ),
+		'shipping'         => \__( 'Shipping method', 'isudev-shop-stats' ),
+		'payment'          => \__( 'Payment method', 'isudev-shop-stats' ),
+		'direct'           => \__( 'Direct', 'isudev-shop-stats' ),
 	];
 
 	/**
@@ -304,6 +309,10 @@ function label_name( string $label ): string {
 
 	if ( ! empty( $fields[ $field ] ) ) {
 		return $fields[ $field ];
+	}
+
+	if ( isset( $names[ $label ] ) ) {
+		return $names[ $label ];
 	}
 
 	$parts = \explode( ': ', $label, 2 );

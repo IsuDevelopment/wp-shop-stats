@@ -11,7 +11,7 @@ msgstr ""
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
-"POT-Creation-Date: 2026-12-13T21:52:02+00:00\n"
+"POT-Creation-Date: 2026-12-13T22:02:10+00:00\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "X-Generator: WP-CLI 2.11.0\n"
 "X-Domain: isudev-shop-stats\n"
@@ -47,7 +47,7 @@ msgid "We keep our own statistics of the shop, without external services. Daily 
 msgstr "Prowadzimy własne statystyki sklepu, bez zewnętrznych usług. Sumy dzienne (np. ile razy otwarto produkt) nie zawierają danych o odwiedzających. Tylko za Twoją zgodą na analitykę zapisujemy też plik cookie %1$s z losowym numerem wizyty, ważny 30 minut od ostatniej strony, żeby zobaczyć kolejne kroki jednej wizyty. Nie zapisujemy przy nim imienia i nazwiska, adresu e-mail, adresu IP ani numeru zamówienia, a wizyty usuwamy po %2$d dniach."
 
 #: includes/screen.php:29
-#: includes/screen.php:688
+#: includes/screen.php:697
 msgid "Shop stats"
 msgstr "Statystyki sklepu"
 
@@ -56,7 +56,7 @@ msgid "Where they drop off"
 msgstr "Gdzie odpadają"
 
 #: includes/screen.php:54
-#: includes/screen.php:463
+#: includes/screen.php:472
 msgid "Products"
 msgstr "Produkty"
 
@@ -74,7 +74,7 @@ msgid "Checkout"
 msgstr "Kasa"
 
 #: includes/screen.php:58
-#: includes/screen.php:406
+#: includes/screen.php:415
 msgid "Visits"
 msgstr "Wizyty"
 
@@ -96,8 +96,8 @@ msgid "Search results"
 msgstr "Wyniki wyszukiwania"
 
 #: includes/screen.php:207
-#: includes/screen.php:434
-#: includes/screen.php:509
+#: includes/screen.php:443
+#: includes/screen.php:518
 msgid "Product"
 msgstr "Produkt"
 
@@ -139,9 +139,9 @@ msgid "Opened a product"
 msgstr "Otwarcie produktu"
 
 #: includes/screen.php:263
-#: includes/screen.php:331
-#: includes/screen.php:406
-#: includes/screen.php:441
+#: includes/screen.php:340
+#: includes/screen.php:415
+#: includes/screen.php:450
 msgid "Added to cart"
 msgstr "Dodanie do koszyka"
 
@@ -154,7 +154,7 @@ msgid "Opened the checkout"
 msgstr "Otwarcie kasy"
 
 #: includes/screen.php:266
-#: includes/screen.php:592
+#: includes/screen.php:601
 msgid "Placed an order"
 msgstr "Złożenie zamówienia"
 
@@ -187,340 +187,360 @@ msgid "Sorting"
 msgstr "Sortowanie"
 
 #: includes/screen.php:285
+msgid "Sorting: newest"
+msgstr "Sortowanie: najnowsze"
+
+#: includes/screen.php:286
+msgid "Sorting: bestsellers"
+msgstr "Sortowanie: bestsellery"
+
+#: includes/screen.php:287
+msgid "Sorting: rating"
+msgstr "Sortowanie: oceny"
+
+#: includes/screen.php:288
+msgid "Sorting: cheapest"
+msgstr "Sortowanie: najtańsze"
+
+#: includes/screen.php:289
+msgid "Sorting: most expensive"
+msgstr "Sortowanie: najdroższe"
+
+#: includes/screen.php:290
 msgid "Filter"
 msgstr "Filtr"
 
-#: includes/screen.php:286
+#: includes/screen.php:291
 msgid "Shipping method"
 msgstr "Sposób dostawy"
 
-#: includes/screen.php:287
+#: includes/screen.php:292
 msgid "Payment method"
 msgstr "Sposób płatności"
 
-#: includes/screen.php:288
+#: includes/screen.php:293
 msgid "Direct"
 msgstr "Bezpośrednio"
 
-#: includes/screen.php:300
+#: includes/screen.php:305
 msgid "Email"
 msgstr "E-mail"
 
-#: includes/screen.php:301
+#: includes/screen.php:306
 msgid "Phone number"
 msgstr "Telefon kontaktowy"
 
-#: includes/screen.php:329
+#: includes/screen.php:338
 msgid "Entries to the shop"
 msgstr "Wejścia do sklepu"
 
-#: includes/screen.php:330
+#: includes/screen.php:339
 msgid "Product views"
 msgstr "Otwarcia produktów"
 
-#: includes/screen.php:332
+#: includes/screen.php:341
 msgid "Checkout views"
 msgstr "Otwarcia kasy"
 
-#: includes/screen.php:333
+#: includes/screen.php:342
 msgid "Orders placed"
 msgstr "Złożone zamówienia"
 
-#: includes/screen.php:338
+#: includes/screen.php:347
 msgid "All visitors"
 msgstr "Wszyscy odwiedzający"
 
-#: includes/screen.php:338
+#: includes/screen.php:347
 msgid "How often each thing happened. Anonymous totals, also without consent."
 msgstr "Ile razy coś się wydarzyło. Anonimowe sumy, także bez zgody na cookies."
 
 #. translators: 1: number of visits, 2: percentage.
-#: includes/screen.php:361
+#: includes/screen.php:370
 msgid "%1$s left here (%2$s)"
 msgstr "Tu odpadło: %1$s (%2$s)"
 
-#: includes/screen.php:374
+#: includes/screen.php:383
 msgid "Only visits with consent to analytics. A visit that skipped a step and got further counts in the earlier steps too."
 msgstr "Tylko wizyty ze zgodą na analitykę. Kto pominął krok i doszedł dalej, liczy się też we wcześniejszych krokach."
 
 #. translators: %s: number of visits.
-#: includes/screen.php:378
+#: includes/screen.php:387
 msgid "So far %s visits: too few to trust the percentages."
 msgstr "Na razie liczba wizyt to %s: za mało, żeby ufać procentom."
 
-#: includes/screen.php:381
+#: includes/screen.php:390
 msgid "Path to an order"
 msgstr "Droga do zamówienia"
 
-#: includes/screen.php:384
+#: includes/screen.php:393
 msgid "Last page before leaving"
 msgstr "Ostatnia strona przed wyjściem"
 
-#: includes/screen.php:384
+#: includes/screen.php:393
 msgid "Visits without an order; consent only."
 msgstr "Wizyty bez zamówienia, tylko ze zgodą."
 
-#: includes/screen.php:392
+#: includes/screen.php:401
 msgid "Where they come from"
 msgstr "Skąd przychodzą"
 
-#: includes/screen.php:392
+#: includes/screen.php:401
 msgid "All entries, also without consent."
 msgstr "Wszystkie wejścia, także bez zgody."
 
-#: includes/screen.php:396
-#: includes/screen.php:622
+#: includes/screen.php:405
+#: includes/screen.php:631
 msgid "Unknown"
 msgstr "Nieznane"
 
-#: includes/screen.php:405
+#: includes/screen.php:414
 msgid "Which source buys"
 msgstr "Które źródło kupuje"
 
-#: includes/screen.php:406
+#: includes/screen.php:415
 msgid "Source"
 msgstr "Źródło"
 
-#: includes/screen.php:406
+#: includes/screen.php:415
 msgid "Ordered"
 msgstr "Zamówienia"
 
-#: includes/screen.php:407
+#: includes/screen.php:416
 msgid "Consent only."
 msgstr "Tylko wizyty ze zgodą."
 
-#: includes/screen.php:437
+#: includes/screen.php:446
 msgid "Seen in lists"
 msgstr "Widziany na listach"
 
-#: includes/screen.php:438
+#: includes/screen.php:447
 msgid "Clicked in lists"
 msgstr "Kliknięty na listach"
 
-#: includes/screen.php:439
+#: includes/screen.php:448
 msgid "Opened"
 msgstr "Otwarcia"
 
-#: includes/screen.php:440
+#: includes/screen.php:449
 msgid "Average time"
 msgstr "Średni czas"
 
-#: includes/screen.php:442
+#: includes/screen.php:451
 msgid "Pieces ordered"
 msgstr "Zamówione sztuki"
 
 #. translators: %s: number of seconds.
-#: includes/screen.php:456
+#: includes/screen.php:465
 msgid "%s s"
 msgstr "%s s"
 
-#: includes/screen.php:467
-#: includes/screen.php:635
+#: includes/screen.php:476
+#: includes/screen.php:644
 msgid "All"
 msgstr "Wszystkie"
 
-#: includes/screen.php:468
+#: includes/screen.php:477
 msgid "Opened 5 times or more, no orders"
 msgstr "Min. 5 otwarć i zero zamówień"
 
-#: includes/screen.php:470
+#: includes/screen.php:479
 msgid "Which products"
 msgstr "Które produkty"
 
-#: includes/screen.php:472
+#: includes/screen.php:481
 msgid "All visitors. The small percentage is clicks per card seen and additions per opening; a product can also be added from a list."
 msgstr "Wszyscy odwiedzający. Mały procent to kliknięcia na widzianą kartę oraz dodania na otwarcie; produkt można też dodać prosto z listy."
 
-#: includes/screen.php:506
+#: includes/screen.php:515
 msgid "What they click"
 msgstr "Co klikają"
 
-#: includes/screen.php:506
+#: includes/screen.php:515
 msgid "Counted once per page view."
 msgstr "Liczone raz na odsłonę strony."
 
-#: includes/screen.php:507
+#: includes/screen.php:516
 msgid "Where product cards work"
 msgstr "Gdzie działają karty produktów"
 
-#: includes/screen.php:507
+#: includes/screen.php:516
 msgid "Place"
 msgstr "Miejsce"
 
-#: includes/screen.php:507
+#: includes/screen.php:516
 msgid "Seen"
 msgstr "Widziane"
 
-#: includes/screen.php:507
+#: includes/screen.php:516
 msgid "Clicked"
 msgstr "Kliknięte"
 
-#: includes/screen.php:507
+#: includes/screen.php:516
 msgid "Share"
 msgstr "Udział"
 
-#: includes/screen.php:507
+#: includes/screen.php:516
 msgid "Seen = at least half of the card on the screen for a second."
 msgstr "Widziana = co najmniej połowa karty na ekranie przez sekundę."
 
-#: includes/screen.php:509
+#: includes/screen.php:518
 msgid "Clicks on product pages"
 msgstr "Kliknięcia na stronach produktów"
 
-#: includes/screen.php:509
+#: includes/screen.php:518
 msgid "Click"
 msgstr "Kliknięcie"
 
-#: includes/screen.php:509
+#: includes/screen.php:518
 msgid "Times"
 msgstr "Ile razy"
 
-#: includes/screen.php:531
+#: includes/screen.php:540
 msgid "Searched without results"
 msgstr "Szukane bez wyniku"
 
-#: includes/screen.php:531
+#: includes/screen.php:540
 msgid "What people wanted and did not find."
 msgstr "Czego ludzie chcieli i nie znaleźli."
 
-#: includes/screen.php:532
+#: includes/screen.php:541
 msgid "Searched with results"
 msgstr "Szukane z wynikami"
 
-#: includes/screen.php:558
+#: includes/screen.php:567
 msgid "Last field before leaving"
 msgstr "Ostatnie pole przed wyjściem"
 
-#: includes/screen.php:558
+#: includes/screen.php:567
 msgid "Visits that opened the checkout, filled something in and did not order; consent only."
 msgstr "Wizyty, które otworzyły kasę, coś wpisały i nie zamówiły; tylko ze zgodą."
 
-#: includes/screen.php:559
+#: includes/screen.php:568
 msgid "Errors shown"
 msgstr "Pokazane błędy"
 
-#: includes/screen.php:559
+#: includes/screen.php:568
 msgid "A field name means that field was empty or wrong. All pages, all visitors."
 msgstr "Nazwa pola oznacza, że było puste lub błędne. Wszystkie strony i wszyscy odwiedzający."
 
-#: includes/screen.php:561
+#: includes/screen.php:570
 msgid "Fields used"
 msgstr "Używane pola"
 
-#: includes/screen.php:561
+#: includes/screen.php:570
 msgid "Share of all checkout views in which the field was used."
 msgstr "Odsetek otwarć kasy, w których użyto pola."
 
 #. translators: %s: product name.
-#: includes/screen.php:577
+#: includes/screen.php:586
 msgid "Clicked in a list: %s"
 msgstr "Kliknięty na liście: %s"
 
 #. translators: %s: product name.
-#: includes/screen.php:579
+#: includes/screen.php:588
 msgid "Added to cart: %s"
 msgstr "Dodano do koszyka: %s"
 
 #. translators: %s: product name.
-#: includes/screen.php:581
+#: includes/screen.php:590
 msgid "Removed from cart: %s"
 msgstr "Usunięto z koszyka: %s"
 
 #. translators: %s: name of the clicked element.
-#: includes/screen.php:583
+#: includes/screen.php:592
 msgid "Click: %s"
 msgstr "Kliknięcie: %s"
 
 #. translators: %s: search term.
-#: includes/screen.php:585
+#: includes/screen.php:594
 msgid "Searched: %s"
 msgstr "Szukano: %s"
 
 #. translators: %s: search term.
-#: includes/screen.php:587
+#: includes/screen.php:596
 msgid "Searched without results: %s"
 msgstr "Szukano bez wyniku: %s"
 
 #. translators: %s: checkout field.
-#: includes/screen.php:589
+#: includes/screen.php:598
 msgid "Checkout field: %s"
 msgstr "Pole w kasie: %s"
 
 #. translators: %s: error message or field.
-#: includes/screen.php:591
+#: includes/screen.php:600
 msgid "Error: %s"
 msgstr "Błąd: %s"
 
-#: includes/screen.php:621
-#: includes/screen.php:684
+#: includes/screen.php:630
+#: includes/screen.php:693
 msgid "Phone"
 msgstr "Telefon"
 
-#: includes/screen.php:621
-#: includes/screen.php:685
+#: includes/screen.php:630
+#: includes/screen.php:694
 msgid "Computer"
 msgstr "Komputer"
 
 #. translators: %s: number of pages.
-#: includes/screen.php:624
+#: includes/screen.php:633
 msgid "%s page"
 msgid_plural "%s pages"
 msgstr[0] "%s strona"
 msgstr[1] "%s strony"
 msgstr[2] "%s stron"
 
-#: includes/screen.php:631
+#: includes/screen.php:640
 msgid "Latest visits"
 msgstr "Ostatnie wizyty"
 
-#: includes/screen.php:636
+#: includes/screen.php:645
 msgid "Added to cart, no order"
 msgstr "Z koszykiem, bez zamówienia"
 
-#: includes/screen.php:637
+#: includes/screen.php:646
 msgid "With an order"
 msgstr "Z zamówieniem"
 
-#: includes/screen.php:639
+#: includes/screen.php:648
 msgid "Which visits"
 msgstr "Które wizyty"
 
 #. translators: 1: number of visits, 2: number of days.
-#: includes/screen.php:642
+#: includes/screen.php:651
 msgid "Last %1$d visits with consent to analytics, without names or contact details. Deleted after %2$d days. Open a visit to see its steps."
 msgstr "Do %1$d ostatnich wizyt ze zgodą na analitykę, bez nazwisk i danych kontaktowych. Usuwane po %2$d dniach. Otwórz wizytę, żeby zobaczyć jej kroki."
 
 #. translators: %d: number of days.
-#: includes/screen.php:679
+#: includes/screen.php:688
 msgid "Today"
 msgstr "Dziś"
 
 #. translators: %d: number of days.
-#: includes/screen.php:679
+#: includes/screen.php:688
 msgid "%d days"
 msgstr "%d dni"
 
-#: includes/screen.php:683
+#: includes/screen.php:692
 msgid "All devices"
 msgstr "Wszystkie urządzenia"
 
-#: includes/screen.php:691
+#: includes/screen.php:700
 msgid "Nothing counted yet. Open the shop in a private window, leave the page and come back here. If nothing shows up, the server may block this address:"
 msgstr "Nic jeszcze nie policzono. Otwórz sklep w prywatnym oknie, wyjdź ze strony i wróć tutaj. Jeśli nic się nie pojawi, serwer może blokować ten adres:"
 
 #. translators: %s: date.
-#: includes/screen.php:694
+#: includes/screen.php:703
 msgid "Counting since %s."
 msgstr "Liczone od: %s."
 
-#: includes/screen.php:698
+#: includes/screen.php:707
 msgid "Reports"
 msgstr "Raporty"
 
-#: includes/screen.php:699
+#: includes/screen.php:708
 msgid "Period"
 msgstr "Okres"
 
-#: includes/screen.php:699
+#: includes/screen.php:708
 msgid "Device"
 msgstr "Urządzenie"
