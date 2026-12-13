@@ -41,4 +41,4 @@ From a script: `window.isudevShopStats?.click( name, value, productId )` and `wi
 
 ## Requirements
 
-PHP 8.2, WordPress 6.5, WooCommerce 9. The counter is a POST to `/wp-json/isudev-shop-stats/v1/collect`; a firewall must let it through. The screen shows the address when nothing is counted.
+PHP 8.2, WordPress 7.0, WooCommerce 9. The counter is a POST to `/wp-json/isudev-shop-stats/v1/collect`; a firewall must let it through. The screen shows the address when nothing is counted.

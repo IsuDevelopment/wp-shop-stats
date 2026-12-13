@@ -2,14 +2,14 @@
 # This file is distributed under the GPL-3.0-or-later.
 msgid ""
 msgstr ""
-"Project-Id-Version: IsuDev Shop Stats 0.1.0\n"
+"Project-Id-Version: IsuDev Shop Stats 0.2.0\n"
 "Report-Msgid-Bugs-To: https://wordpress.org/support/plugin/isudev-shop-stats\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
-"POT-Creation-Date: 2026-12-13T22:02:10+00:00\n"
+"POT-Creation-Date: 2026-12-13T22:28:38+00:00\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "X-Generator: WP-CLI 2.11.0\n"
 "X-Domain: isudev-shop-stats\n"
@@ -44,500 +44,513 @@ msgstr ""
 msgid "We keep our own statistics of the shop, without external services. Daily totals (for example how often a product was opened) contain no data about visitors. Only with your consent to analytics we also store the cookie %1$s with a random visit number for 30 minutes after your last page, to see which steps one visit took. We do not store your name, email, IP address or order number with it, and delete visits after %2$d days."
 msgstr ""
 
-#: includes/screen.php:29
-#: includes/screen.php:697
-msgid "Shop stats"
+#. translators: %d: product or page ID.
+#: includes/names.php:24
+msgid "Deleted: %d"
 msgstr ""
 
-#: includes/screen.php:53
-msgid "Where they drop off"
-msgstr ""
-
-#: includes/screen.php:54
-#: includes/screen.php:472
-msgid "Products"
-msgstr ""
-
-#: includes/screen.php:55
-msgid "Clicks"
-msgstr ""
-
-#: includes/screen.php:56
-msgid "Search"
-msgstr ""
-
-#: includes/screen.php:57
-#: includes/screen.php:209
-msgid "Checkout"
-msgstr ""
-
-#: includes/screen.php:58
-#: includes/screen.php:415
-msgid "Visits"
-msgstr ""
-
-#: includes/screen.php:142
-#: includes/screen.php:163
-msgid "No data in this period yet."
-msgstr ""
-
-#: includes/screen.php:204
+#: includes/names.php:35
 msgid "Home page"
 msgstr ""
 
-#: includes/screen.php:205
+#: includes/names.php:36
 msgid "Product list"
 msgstr ""
 
-#: includes/screen.php:206
+#: includes/names.php:37
 msgid "Search results"
 msgstr ""
 
-#: includes/screen.php:207
-#: includes/screen.php:443
-#: includes/screen.php:518
+#: includes/names.php:38
+#: src/tabs.js:294
+#: src/tabs.js:390
 msgid "Product"
 msgstr ""
 
-#: includes/screen.php:208
+#: includes/names.php:39
 msgid "Cart"
 msgstr ""
 
-#: includes/screen.php:210
+#: includes/names.php:40
+#: src/app.js:46
+msgid "Checkout"
+msgstr ""
+
+#: includes/names.php:41
 msgid "Order confirmation"
 msgstr ""
 
-#: includes/screen.php:211
+#: includes/names.php:42
 msgid "My account"
 msgstr ""
 
-#: includes/screen.php:212
+#: includes/names.php:43
 msgid "Article"
 msgstr ""
 
-#: includes/screen.php:213
+#: includes/names.php:44
 msgid "Page"
 msgstr ""
 
-#: includes/screen.php:214
+#: includes/names.php:45
 msgid "Other page"
 msgstr ""
 
-#. translators: %d: product ID.
-#: includes/screen.php:249
-msgid "Deleted product %d"
-msgstr ""
-
-#: includes/screen.php:261
+#: includes/names.php:80
 msgid "Came to the shop"
 msgstr ""
 
-#: includes/screen.php:262
+#: includes/names.php:81
 msgid "Opened a product"
 msgstr ""
 
-#: includes/screen.php:263
-#: includes/screen.php:340
-#: includes/screen.php:415
-#: includes/screen.php:450
+#: includes/names.php:82
+#: src/tabs.js:67
+#: src/tabs.js:158
+#: src/tabs.js:227
 msgid "Added to cart"
 msgstr ""
 
-#: includes/screen.php:264
+#: includes/names.php:83
 msgid "Opened the cart"
 msgstr ""
 
-#: includes/screen.php:265
+#: includes/names.php:84
 msgid "Opened the checkout"
 msgstr ""
 
-#: includes/screen.php:266
-#: includes/screen.php:601
+#: includes/names.php:85
+#: includes/names.php:171
 msgid "Placed an order"
 msgstr ""
 
-#: includes/screen.php:278
+#: includes/names.php:97
 msgid "Related products"
 msgstr ""
 
-#: includes/screen.php:279
+#: includes/names.php:98
 msgid "Upsells"
 msgstr ""
 
-#: includes/screen.php:280
+#: includes/names.php:99
 msgid "Cross-sells"
 msgstr ""
 
-#: includes/screen.php:281
+#: includes/names.php:100
 msgid "Product gallery"
 msgstr ""
 
-#: includes/screen.php:282
+#: includes/names.php:101
 msgid "Option chosen"
 msgstr ""
 
-#: includes/screen.php:283
+#: includes/names.php:102
 msgid "Product details"
 msgstr ""
 
-#: includes/screen.php:284
+#: includes/names.php:103
 msgid "Sorting"
 msgstr ""
 
-#: includes/screen.php:285
+#: includes/names.php:104
 msgid "Sorting: newest"
 msgstr ""
 
-#: includes/screen.php:286
+#: includes/names.php:105
 msgid "Sorting: bestsellers"
 msgstr ""
 
-#: includes/screen.php:287
+#: includes/names.php:106
 msgid "Sorting: rating"
 msgstr ""
 
-#: includes/screen.php:288
+#: includes/names.php:107
 msgid "Sorting: cheapest"
 msgstr ""
 
-#: includes/screen.php:289
+#: includes/names.php:108
 msgid "Sorting: most expensive"
 msgstr ""
 
-#: includes/screen.php:290
+#: includes/names.php:109
 msgid "Filter"
 msgstr ""
 
-#: includes/screen.php:291
+#: includes/names.php:110
 msgid "Shipping method"
 msgstr ""
 
-#: includes/screen.php:292
+#: includes/names.php:111
 msgid "Payment method"
 msgstr ""
 
-#: includes/screen.php:293
+#: includes/names.php:112
 msgid "Direct"
 msgstr ""
 
-#: includes/screen.php:305
+#: includes/names.php:124
 msgid "Email"
 msgstr ""
 
-#: includes/screen.php:306
+#: includes/names.php:125
 msgid "Phone number"
 msgstr ""
 
-#: includes/screen.php:338
-msgid "Entries to the shop"
-msgstr ""
-
-#: includes/screen.php:339
-msgid "Product views"
-msgstr ""
-
-#: includes/screen.php:341
-msgid "Checkout views"
-msgstr ""
-
-#: includes/screen.php:342
-msgid "Orders placed"
-msgstr ""
-
-#: includes/screen.php:347
-msgid "All visitors"
-msgstr ""
-
-#: includes/screen.php:347
-msgid "How often each thing happened. Anonymous totals, also without consent."
-msgstr ""
-
-#. translators: 1: number of visits, 2: percentage.
-#: includes/screen.php:370
-msgid "%1$s left here (%2$s)"
-msgstr ""
-
-#: includes/screen.php:383
-msgid "Only visits with consent to analytics. A visit that skipped a step and got further counts in the earlier steps too."
-msgstr ""
-
-#. translators: %s: number of visits.
-#: includes/screen.php:387
-msgid "So far %s visits: too few to trust the percentages."
-msgstr ""
-
-#: includes/screen.php:390
-msgid "Path to an order"
-msgstr ""
-
-#: includes/screen.php:393
-msgid "Last page before leaving"
-msgstr ""
-
-#: includes/screen.php:393
-msgid "Visits without an order; consent only."
-msgstr ""
-
-#: includes/screen.php:401
-msgid "Where they come from"
-msgstr ""
-
-#: includes/screen.php:401
-msgid "All entries, also without consent."
-msgstr ""
-
-#: includes/screen.php:405
-#: includes/screen.php:631
-msgid "Unknown"
-msgstr ""
-
-#: includes/screen.php:414
-msgid "Which source buys"
-msgstr ""
-
-#: includes/screen.php:415
-msgid "Source"
-msgstr ""
-
-#: includes/screen.php:415
-msgid "Ordered"
-msgstr ""
-
-#: includes/screen.php:416
-msgid "Consent only."
-msgstr ""
-
-#: includes/screen.php:446
-msgid "Seen in lists"
-msgstr ""
-
-#: includes/screen.php:447
-msgid "Clicked in lists"
-msgstr ""
-
-#: includes/screen.php:448
-msgid "Opened"
-msgstr ""
-
-#: includes/screen.php:449
-msgid "Average time"
-msgstr ""
-
-#: includes/screen.php:451
-msgid "Pieces ordered"
-msgstr ""
-
-#. translators: %s: number of seconds.
-#: includes/screen.php:465
-msgid "%s s"
-msgstr ""
-
-#: includes/screen.php:476
-#: includes/screen.php:644
-msgid "All"
-msgstr ""
-
-#: includes/screen.php:477
-msgid "Opened 5 times or more, no orders"
-msgstr ""
-
-#: includes/screen.php:479
-msgid "Which products"
-msgstr ""
-
-#: includes/screen.php:481
-msgid "All visitors. The small percentage is clicks per card seen and additions per opening; a product can also be added from a list."
-msgstr ""
-
-#: includes/screen.php:515
-msgid "What they click"
-msgstr ""
-
-#: includes/screen.php:515
-msgid "Counted once per page view."
-msgstr ""
-
-#: includes/screen.php:516
-msgid "Where product cards work"
-msgstr ""
-
-#: includes/screen.php:516
-msgid "Place"
-msgstr ""
-
-#: includes/screen.php:516
-msgid "Seen"
-msgstr ""
-
-#: includes/screen.php:516
-msgid "Clicked"
-msgstr ""
-
-#: includes/screen.php:516
-msgid "Share"
-msgstr ""
-
-#: includes/screen.php:516
-msgid "Seen = at least half of the card on the screen for a second."
-msgstr ""
-
-#: includes/screen.php:518
-msgid "Clicks on product pages"
-msgstr ""
-
-#: includes/screen.php:518
-msgid "Click"
-msgstr ""
-
-#: includes/screen.php:518
-msgid "Times"
-msgstr ""
-
-#: includes/screen.php:540
-msgid "Searched without results"
-msgstr ""
-
-#: includes/screen.php:540
-msgid "What people wanted and did not find."
-msgstr ""
-
-#: includes/screen.php:541
-msgid "Searched with results"
-msgstr ""
-
-#: includes/screen.php:567
-msgid "Last field before leaving"
-msgstr ""
-
-#: includes/screen.php:567
-msgid "Visits that opened the checkout, filled something in and did not order; consent only."
-msgstr ""
-
-#: includes/screen.php:568
-msgid "Errors shown"
-msgstr ""
-
-#: includes/screen.php:568
-msgid "A field name means that field was empty or wrong. All pages, all visitors."
-msgstr ""
-
-#: includes/screen.php:570
-msgid "Fields used"
-msgstr ""
-
-#: includes/screen.php:570
-msgid "Share of all checkout views in which the field was used."
-msgstr ""
-
 #. translators: %s: product name.
-#: includes/screen.php:586
+#: includes/names.php:156
 msgid "Clicked in a list: %s"
 msgstr ""
 
 #. translators: %s: product name.
-#: includes/screen.php:588
+#: includes/names.php:158
 msgid "Added to cart: %s"
 msgstr ""
 
 #. translators: %s: product name.
-#: includes/screen.php:590
+#: includes/names.php:160
 msgid "Removed from cart: %s"
 msgstr ""
 
 #. translators: %s: name of the clicked element.
-#: includes/screen.php:592
+#: includes/names.php:162
 msgid "Click: %s"
 msgstr ""
 
 #. translators: %s: search term.
-#: includes/screen.php:594
+#: includes/names.php:164
 msgid "Searched: %s"
 msgstr ""
 
 #. translators: %s: search term.
-#: includes/screen.php:596
+#: includes/names.php:166
 msgid "Searched without results: %s"
 msgstr ""
 
 #. translators: %s: checkout field.
-#: includes/screen.php:598
+#: includes/names.php:168
 msgid "Checkout field: %s"
 msgstr ""
 
 #. translators: %s: error message or field.
-#: includes/screen.php:600
+#: includes/names.php:170
 msgid "Error: %s"
 msgstr ""
 
-#: includes/screen.php:630
-#: includes/screen.php:693
-msgid "Phone"
+#: includes/rest.php:123
+#: includes/rest.php:182
+msgid "Unknown"
 msgstr ""
 
-#: includes/screen.php:630
-#: includes/screen.php:694
-msgid "Computer"
+#: includes/screen.php:26
+#: includes/screen.php:79
+#: src/app.js:82
+msgid "Shop stats"
 msgstr ""
 
-#. translators: %s: number of pages.
-#: includes/screen.php:633
-msgid "%s page"
-msgid_plural "%s pages"
-msgstr[0] ""
-msgstr[1] ""
-
-#: includes/screen.php:640
-msgid "Latest visits"
+#: includes/screen.php:82
+msgid "This screen needs JavaScript."
 msgstr ""
 
-#: includes/screen.php:645
-msgid "Added to cart, no order"
+#: src/app.js:26
+msgid "Where they drop off"
 msgstr ""
 
-#: includes/screen.php:646
-msgid "With an order"
+#: src/app.js:31
+#: src/tabs.js:259
+msgid "Products"
 msgstr ""
 
-#: includes/screen.php:648
-msgid "Which visits"
+#: src/app.js:36
+msgid "Clicks"
 msgstr ""
 
-#. translators: 1: number of visits, 2: number of days.
-#: includes/screen.php:651
-msgid "Last %1$d visits with consent to analytics, without names or contact details. Deleted after %2$d days. Open a visit to see its steps."
+#: src/app.js:41
+msgid "Search"
 msgstr ""
 
-#. translators: %d: number of days.
-#: includes/screen.php:688
+#: src/app.js:51
+#: src/tabs.js:153
+msgid "Visits"
+msgstr ""
+
+#: src/app.js:85
+msgid "Period"
+msgstr ""
+
+#: src/app.js:91
 msgid "Today"
 msgstr ""
 
 #. translators: %d: number of days.
-#: includes/screen.php:688
+#: src/app.js:94
 msgid "%d days"
 msgstr ""
 
-#: includes/screen.php:692
+#: src/app.js:100
+msgid "Device"
+msgstr ""
+
+#: src/app.js:106
 msgid "All devices"
 msgstr ""
 
-#: includes/screen.php:700
-msgid "Nothing counted yet. Open the shop in a private window, leave the page and come back here. If nothing shows up, the server may block this address:"
+#: src/app.js:107
+#: src/tabs.js:530
+msgid "Phone"
+msgstr ""
+
+#: src/app.js:108
+#: src/tabs.js:531
+msgid "Computer"
+msgstr ""
+
+#: src/app.js:118
+msgid "Refresh"
 msgstr ""
 
 #. translators: %s: date.
-#: includes/screen.php:703
+#: src/app.js:124
 msgid "Counting since %s."
 msgstr ""
 
-#: includes/screen.php:707
-msgid "Reports"
+#: src/app.js:132
+msgid "Nothing counted yet. Open the shop in a private window, leave the page and come back here. If nothing shows up, the server may block this address:"
 msgstr ""
 
-#: includes/screen.php:708
-msgid "Period"
+#: src/app.js:153
+msgid "Try again"
 msgstr ""
 
-#: includes/screen.php:708
-msgid "Device"
+#: src/parts.js:45
+msgid "No data in this period yet."
 msgstr ""
+
+#. translators: 1: number of visits, 2: percentage.
+#: src/tabs.js:47
+msgid "%1$s left here (%2$s)"
+msgstr ""
+
+#: src/tabs.js:65
+msgid "Entries to the shop"
+msgstr ""
+
+#: src/tabs.js:66
+msgid "Product views"
+msgstr ""
+
+#: src/tabs.js:68
+msgid "Checkout views"
+msgstr ""
+
+#: src/tabs.js:69
+msgid "Orders placed"
+msgstr ""
+
+#: src/tabs.js:71
+msgid "Only visits with consent to analytics. A visit that skipped a step and got further counts in the earlier steps too."
+msgstr ""
+
+#. translators: %s: number of visits.
+#: src/tabs.js:81
+msgid "So far %s visits: too few to trust the percentages."
+msgstr ""
+
+#: src/tabs.js:92
+msgid "All visitors"
+msgstr ""
+
+#: src/tabs.js:93
+msgid "How often each thing happened. Anonymous totals, also without consent."
+msgstr ""
+
+#: src/tabs.js:108
+msgid "Path to an order"
+msgstr ""
+
+#: src/tabs.js:115
+msgid "Last page before leaving"
+msgstr ""
+
+#: src/tabs.js:119
+msgid "Visits without an order; consent only."
+msgstr ""
+
+#: src/tabs.js:130
+msgid "Where they come from"
+msgstr ""
+
+#: src/tabs.js:131
+msgid "All entries, also without consent."
+msgstr ""
+
+#: src/tabs.js:140
+msgid "Which source buys"
+msgstr ""
+
+#: src/tabs.js:141
+msgid "Consent only."
+msgstr ""
+
+#: src/tabs.js:148
+msgid "Source"
+msgstr ""
+
+#: src/tabs.js:164
+msgid "Ordered"
+msgstr ""
+
+#: src/tabs.js:200
+msgid "Seen in lists"
+msgstr ""
+
+#: src/tabs.js:205
+msgid "Clicked in lists"
+msgstr ""
+
+#: src/tabs.js:210
+msgid "Opened"
+msgstr ""
+
+#: src/tabs.js:215
+msgid "Average time"
+msgstr ""
+
+#. translators: %s: number of seconds.
+#: src/tabs.js:220
+msgid "%s s"
+msgstr ""
+
+#: src/tabs.js:232
+msgid "Pieces ordered"
+msgstr ""
+
+#: src/tabs.js:260
+msgid "All visitors. The small percentage is clicks per card seen and additions per opening; a product can also be added from a list."
+msgstr ""
+
+#: src/tabs.js:267
+#: src/tabs.js:268
+msgid "Find a product"
+msgstr ""
+
+#: src/tabs.js:274
+msgid "Which products"
+msgstr ""
+
+#: src/tabs.js:278
+#: src/tabs.js:507
+msgid "All"
+msgstr ""
+
+#: src/tabs.js:281
+msgid "Opened 5 times or more, no orders"
+msgstr ""
+
+#. translators: 1: number of products shown, 2: number of all products.
+#: src/tabs.js:324
+msgid "Show more (%1$s of %2$s)"
+msgstr ""
+
+#: src/tabs.js:343
+msgid "What they click"
+msgstr ""
+
+#: src/tabs.js:344
+msgid "Counted once per page view."
+msgstr ""
+
+#: src/tabs.js:352
+msgid "Where product cards work"
+msgstr ""
+
+#: src/tabs.js:356
+msgid "Seen = at least half of the card on the screen for a second."
+msgstr ""
+
+#: src/tabs.js:366
+msgid "Place"
+msgstr ""
+
+#: src/tabs.js:371
+msgid "Seen"
+msgstr ""
+
+#: src/tabs.js:376
+msgid "Clicked"
+msgstr ""
+
+#: src/tabs.js:384
+msgid "Clicks on product pages"
+msgstr ""
+
+#: src/tabs.js:396
+msgid "Click"
+msgstr ""
+
+#: src/tabs.js:401
+msgid "Times"
+msgstr ""
+
+#: src/tabs.js:415
+msgid "Searched without results"
+msgstr ""
+
+#: src/tabs.js:416
+msgid "What people wanted and did not find."
+msgstr ""
+
+#: src/tabs.js:423
+msgid "Searched with results"
+msgstr ""
+
+#: src/tabs.js:435
+msgid "Last field before leaving"
+msgstr ""
+
+#: src/tabs.js:439
+msgid "Visits that opened the checkout, filled something in and did not order; consent only."
+msgstr ""
+
+#: src/tabs.js:453
+msgid "Errors shown"
+msgstr ""
+
+#: src/tabs.js:454
+msgid "A field name means that field was empty or wrong. All pages, all visitors."
+msgstr ""
+
+#: src/tabs.js:463
+msgid "Fields used"
+msgstr ""
+
+#: src/tabs.js:464
+msgid "Share of all checkout views in which the field was used."
+msgstr ""
+
+#: src/tabs.js:490
+msgid "Latest visits"
+msgstr ""
+
+#. translators: 1: number of visits, 2: number of days.
+#: src/tabs.js:493
+msgid "Last %1$d visits with consent to analytics, without names or contact details. Deleted after %2$d days. Open a visit to see its steps."
+msgstr ""
+
+#: src/tabs.js:503
+msgid "Which visits"
+msgstr ""
+
+#: src/tabs.js:510
+msgid "Added to cart, no order"
+msgstr ""
+
+#: src/tabs.js:515
+msgid "With an order"
+msgstr ""
+
+#. translators: %s: number of pages.
+#: src/tabs.js:537
+msgid "%s page"
+msgid_plural "%s pages"
+msgstr[0] ""
+msgstr[1] ""

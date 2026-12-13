@@ -12,7 +12,10 @@ Generic WooCommerce plugin: nothing shop-specific here. A shop adds its selector
 | `includes/frontend.php` | Page type, watched selectors, tracker script, privacy text |
 | `assets/tracker.js` | One beacon per page view, sent when the page is hidden |
 | `includes/report.php` | All read queries |
-| `includes/screen.php`, `assets/screen.css` | The screen, rendered in PHP |
+| `includes/names.php` | Shown names of pages, steps, clicks, fields; plain text |
+| `includes/rest.php` | `GET isudev-shop-stats/v1/report?days&device`: the whole report in one response |
+| `includes/screen.php` | Menu, skeleton, script with the first report inline |
+| `src/` → `build/` | The screen: React on `@wordpress/components` (`app.js` state and tabs, `report.js` data and cache, `tabs.js` the six tabs, `parts.js` cards, bars, table, skeleton). **`build/` is committed**, so the plugin installs from git: run `npm run build` before a commit that touches `src/` |
 
 Rules:
 
@@ -20,5 +23,6 @@ Rules:
 - Daily `kind`: page, entry, see, pick, time, click, search, none, field, error, add, remove, order, sold. A new kind goes into `BROWSER_KINDS` (if the browser sends it) and a report.
 - "Added" counts placements, not pieces: WooCommerce fires no add hook when the Store API raises the quantity of a line already in the cart. "Sold" counts pieces.
 - Testing in headless Chrome: start with `--disable-blink-features=AutomationControlled` and `--user-agent=` as a **launch argument**. `page.setUserAgent()` does not change the beacon's header, and the collector drops "Headless".
-- Strings in English; Polish in `languages/`: `wp i18n make-pot . languages/isudev-shop-stats.pot --domain=isudev-shop-stats --exclude=vendor`, update the `.po`, `wp i18n make-mo languages`.
+- Strings in English; Polish in `languages/`: run `bin/i18n.sh`, translate the new entries in the `.po`, run it again. The JSON file name contains a hash of `build/index.js`'s path, not of its content.
+- No DataViews: it is not a script WordPress shares, so it would add about half a megabyte for one table.
 - `composer check` (phpcs, phpstan).
