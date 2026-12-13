@@ -4,9 +4,10 @@
 	"description": "First-party shop statistics for WooCommerce: drop-off, products, clicks, searches. No external services.",
 	"type": "wordpress-plugin",
 	"license": "GPL-3.0-or-later",
-	"version": "0.2.0",
+	"version": "0.2.1",
 	"require": {
-		"php": ">=8.2"
+		"php": ">=8.2",
+		"yahnis-elsts/plugin-update-checker": "^5.6"
 	},
 	"require-dev": {
 		"dealerdirect/phpcodesniffer-composer-installer": "^1.0",

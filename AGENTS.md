@@ -15,6 +15,7 @@ Generic WooCommerce plugin: nothing shop-specific here. A shop adds its selector
 | `includes/names.php` | Shown names of pages, steps, clicks, fields; plain text |
 | `includes/rest.php` | `GET isudev-shop-stats/v1/report?days&device`: the whole report in one response |
 | `includes/screen.php` | Menu, skeleton, script with the first report inline |
+| `includes/update-checker.php` | Updates from GitHub releases; only in the release ZIP, the one copy with `vendor/` |
 | `src/` → `build/` | The screen: React on `@wordpress/components` (`app.js` state and tabs, `report.js` data and cache, `tabs.js` the six tabs, `parts.js` cards, bars, table, skeleton). **`build/` is committed**, so the plugin installs from git: run `npm run build` before a commit that touches `src/` |
 
 Rules:
@@ -26,3 +27,4 @@ Rules:
 - Strings in English; Polish in `languages/`: run `bin/i18n.sh`, translate the new entries in the `.po`, run it again. The JSON file name contains a hash of `build/index.js`'s path, not of its content.
 - No DataViews: it is not a script WordPress shares, so it would add about half a megabyte for one table.
 - `composer check` (phpcs, phpstan).
+- Release: the same version in `isudev-shop-stats.php` (header and `VERSION`), `composer.json`, `package.json`, `readme.txt` (stable tag and changelog), `bin/i18n.sh`, commit, then push tag `v<version>`. GitHub Actions builds the ZIP and the release.

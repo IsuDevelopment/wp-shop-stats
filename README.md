@@ -4,6 +4,12 @@ First-party statistics for a WooCommerce shop, in wp-admin: where visitors drop 
 
 WooCommerce → **Shop stats** (capability `view_woocommerce_reports`).
 
+## Install
+
+Download `isudev-shop-stats-<version>.zip` from [Releases](https://github.com/IsuDevelopment/wp-shop-stats/releases) and install it as a plugin; later versions show up on the Plugins screen. Use the release ZIP, not "Download ZIP" of the source, which cannot update itself.
+
+With Composer: add this repository as `vcs` and require `isudev/shop-stats`.
+
 ## Two levels of data
 
 | | Anonymous daily sums | Visits |

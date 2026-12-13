@@ -19,7 +19,7 @@
         <exclude name="Universal.Arrays.DisallowShortArraySyntax"/>
     </rule>
 
-    <config name="minimum_wp_version" value="6.5"/>
+    <config name="minimum_wp_version" value="7.0"/>
 
     <rule ref="WordPress.WP.I18n">
         <properties>
