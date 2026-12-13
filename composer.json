@@ -1,0 +1,33 @@
+{
+	"$schema": "https://getcomposer.org/schema.json",
+	"name": "isudev/shop-stats",
+	"description": "First-party shop statistics for WooCommerce: drop-off, products, clicks, searches. No external services.",
+	"type": "wordpress-plugin",
+	"license": "GPL-3.0-or-later",
+	"version": "0.1.0",
+	"require": {
+		"php": ">=8.2"
+	},
+	"require-dev": {
+		"dealerdirect/phpcodesniffer-composer-installer": "^1.0",
+		"php-stubs/woocommerce-stubs": "^10.0",
+		"phpstan/phpstan": "^2.1",
+		"szepeviktor/phpstan-wordpress": "^2.0.4",
+		"wp-coding-standards/wpcs": "^3.4.1"
+	},
+	"config": {
+		"allow-plugins": {
+			"dealerdirect/phpcodesniffer-composer-installer": true
+		},
+		"sort-packages": true
+	},
+	"extra": {
+		"installer-name": "isudev-shop-stats"
+	},
+	"scripts": {
+		"check": ["@lint", "@analyse"],
+		"lint": "phpcs",
+		"lint:fix": "phpcbf",
+		"analyse": "phpstan analyse --memory-limit=2G"
+	}
+}

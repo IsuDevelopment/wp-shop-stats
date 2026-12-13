@@ -1,0 +1,523 @@
+# Copyright (C) 2026 IsuDev
+# This file is distributed under the GPL-3.0-or-later.
+msgid ""
+msgstr ""
+"Project-Id-Version: IsuDev Shop Stats 0.1.0\n"
+"Report-Msgid-Bugs-To: https://wordpress.org/support/plugin/isudev-shop-stats\n"
+"Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
+"Language-Team: LANGUAGE <LL@li.org>\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"POT-Creation-Date: 2026-12-13T21:52:02+00:00\n"
+"PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
+"X-Generator: WP-CLI 2.11.0\n"
+"X-Domain: isudev-shop-stats\n"
+
+#. Plugin Name of the plugin
+#: isudev-shop-stats.php
+msgid "IsuDev Shop Stats"
+msgstr ""
+
+#. Plugin URI of the plugin
+#: isudev-shop-stats.php
+msgid "https://github.com/IsuDevelopment/wp-shop-stats"
+msgstr ""
+
+#. Description of the plugin
+#: isudev-shop-stats.php
+msgid "First-party shop statistics for WooCommerce: where visitors drop off, what they view, click and search for. Anonymous daily sums for everyone, linked visits only with analytics consent. No external services."
+msgstr ""
+
+#. Author of the plugin
+#: isudev-shop-stats.php
+msgid "IsuDev"
+msgstr ""
+
+#. Author URI of the plugin
+#: isudev-shop-stats.php
+msgid "https://isudev.com"
+msgstr ""
+
+#. translators: 1: cookie name, 2: number of days.
+#: includes/frontend.php:127
+msgid "We keep our own statistics of the shop, without external services. Daily totals (for example how often a product was opened) contain no data about visitors. Only with your consent to analytics we also store the cookie %1$s with a random visit number for 30 minutes after your last page, to see which steps one visit took. We do not store your name, email, IP address or order number with it, and delete visits after %2$d days."
+msgstr ""
+
+#: includes/screen.php:29
+#: includes/screen.php:688
+msgid "Shop stats"
+msgstr ""
+
+#: includes/screen.php:53
+msgid "Where they drop off"
+msgstr ""
+
+#: includes/screen.php:54
+#: includes/screen.php:463
+msgid "Products"
+msgstr ""
+
+#: includes/screen.php:55
+msgid "Clicks"
+msgstr ""
+
+#: includes/screen.php:56
+msgid "Search"
+msgstr ""
+
+#: includes/screen.php:57
+#: includes/screen.php:209
+msgid "Checkout"
+msgstr ""
+
+#: includes/screen.php:58
+#: includes/screen.php:406
+msgid "Visits"
+msgstr ""
+
+#: includes/screen.php:142
+#: includes/screen.php:163
+msgid "No data in this period yet."
+msgstr ""
+
+#: includes/screen.php:204
+msgid "Home page"
+msgstr ""
+
+#: includes/screen.php:205
+msgid "Product list"
+msgstr ""
+
+#: includes/screen.php:206
+msgid "Search results"
+msgstr ""
+
+#: includes/screen.php:207
+#: includes/screen.php:434
+#: includes/screen.php:509
+msgid "Product"
+msgstr ""
+
+#: includes/screen.php:208
+msgid "Cart"
+msgstr ""
+
+#: includes/screen.php:210
+msgid "Order confirmation"
+msgstr ""
+
+#: includes/screen.php:211
+msgid "My account"
+msgstr ""
+
+#: includes/screen.php:212
+msgid "Article"
+msgstr ""
+
+#: includes/screen.php:213
+msgid "Page"
+msgstr ""
+
+#: includes/screen.php:214
+msgid "Other page"
+msgstr ""
+
+#. translators: %d: product ID.
+#: includes/screen.php:249
+msgid "Deleted product %d"
+msgstr ""
+
+#: includes/screen.php:261
+msgid "Came to the shop"
+msgstr ""
+
+#: includes/screen.php:262
+msgid "Opened a product"
+msgstr ""
+
+#: includes/screen.php:263
+#: includes/screen.php:331
+#: includes/screen.php:406
+#: includes/screen.php:441
+msgid "Added to cart"
+msgstr ""
+
+#: includes/screen.php:264
+msgid "Opened the cart"
+msgstr ""
+
+#: includes/screen.php:265
+msgid "Opened the checkout"
+msgstr ""
+
+#: includes/screen.php:266
+#: includes/screen.php:592
+msgid "Placed an order"
+msgstr ""
+
+#: includes/screen.php:278
+msgid "Related products"
+msgstr ""
+
+#: includes/screen.php:279
+msgid "Upsells"
+msgstr ""
+
+#: includes/screen.php:280
+msgid "Cross-sells"
+msgstr ""
+
+#: includes/screen.php:281
+msgid "Product gallery"
+msgstr ""
+
+#: includes/screen.php:282
+msgid "Option chosen"
+msgstr ""
+
+#: includes/screen.php:283
+msgid "Product details"
+msgstr ""
+
+#: includes/screen.php:284
+msgid "Sorting"
+msgstr ""
+
+#: includes/screen.php:285
+msgid "Filter"
+msgstr ""
+
+#: includes/screen.php:286
+msgid "Shipping method"
+msgstr ""
+
+#: includes/screen.php:287
+msgid "Payment method"
+msgstr ""
+
+#: includes/screen.php:288
+msgid "Direct"
+msgstr ""
+
+#: includes/screen.php:300
+msgid "Email"
+msgstr ""
+
+#: includes/screen.php:301
+msgid "Phone number"
+msgstr ""
+
+#: includes/screen.php:329
+msgid "Entries to the shop"
+msgstr ""
+
+#: includes/screen.php:330
+msgid "Product views"
+msgstr ""
+
+#: includes/screen.php:332
+msgid "Checkout views"
+msgstr ""
+
+#: includes/screen.php:333
+msgid "Orders placed"
+msgstr ""
+
+#: includes/screen.php:338
+msgid "All visitors"
+msgstr ""
+
+#: includes/screen.php:338
+msgid "How often each thing happened. Anonymous totals, also without consent."
+msgstr ""
+
+#. translators: 1: number of visits, 2: percentage.
+#: includes/screen.php:361
+msgid "%1$s left here (%2$s)"
+msgstr ""
+
+#: includes/screen.php:374
+msgid "Only visits with consent to analytics. A visit that skipped a step and got further counts in the earlier steps too."
+msgstr ""
+
+#. translators: %s: number of visits.
+#: includes/screen.php:378
+msgid "So far %s visits: too few to trust the percentages."
+msgstr ""
+
+#: includes/screen.php:381
+msgid "Path to an order"
+msgstr ""
+
+#: includes/screen.php:384
+msgid "Last page before leaving"
+msgstr ""
+
+#: includes/screen.php:384
+msgid "Visits without an order; consent only."
+msgstr ""
+
+#: includes/screen.php:392
+msgid "Where they come from"
+msgstr ""
+
+#: includes/screen.php:392
+msgid "All entries, also without consent."
+msgstr ""
+
+#: includes/screen.php:396
+#: includes/screen.php:622
+msgid "Unknown"
+msgstr ""
+
+#: includes/screen.php:405
+msgid "Which source buys"
+msgstr ""
+
+#: includes/screen.php:406
+msgid "Source"
+msgstr ""
+
+#: includes/screen.php:406
+msgid "Ordered"
+msgstr ""
+
+#: includes/screen.php:407
+msgid "Consent only."
+msgstr ""
+
+#: includes/screen.php:437
+msgid "Seen in lists"
+msgstr ""
+
+#: includes/screen.php:438
+msgid "Clicked in lists"
+msgstr ""
+
+#: includes/screen.php:439
+msgid "Opened"
+msgstr ""
+
+#: includes/screen.php:440
+msgid "Average time"
+msgstr ""
+
+#: includes/screen.php:442
+msgid "Pieces ordered"
+msgstr ""
+
+#. translators: %s: number of seconds.
+#: includes/screen.php:456
+msgid "%s s"
+msgstr ""
+
+#: includes/screen.php:467
+#: includes/screen.php:635
+msgid "All"
+msgstr ""
+
+#: includes/screen.php:468
+msgid "Opened 5 times or more, no orders"
+msgstr ""
+
+#: includes/screen.php:470
+msgid "Which products"
+msgstr ""
+
+#: includes/screen.php:472
+msgid "All visitors. The small percentage is clicks per card seen and additions per opening; a product can also be added from a list."
+msgstr ""
+
+#: includes/screen.php:506
+msgid "What they click"
+msgstr ""
+
+#: includes/screen.php:506
+msgid "Counted once per page view."
+msgstr ""
+
+#: includes/screen.php:507
+msgid "Where product cards work"
+msgstr ""
+
+#: includes/screen.php:507
+msgid "Place"
+msgstr ""
+
+#: includes/screen.php:507
+msgid "Seen"
+msgstr ""
+
+#: includes/screen.php:507
+msgid "Clicked"
+msgstr ""
+
+#: includes/screen.php:507
+msgid "Share"
+msgstr ""
+
+#: includes/screen.php:507
+msgid "Seen = at least half of the card on the screen for a second."
+msgstr ""
+
+#: includes/screen.php:509
+msgid "Clicks on product pages"
+msgstr ""
+
+#: includes/screen.php:509
+msgid "Click"
+msgstr ""
+
+#: includes/screen.php:509
+msgid "Times"
+msgstr ""
+
+#: includes/screen.php:531
+msgid "Searched without results"
+msgstr ""
+
+#: includes/screen.php:531
+msgid "What people wanted and did not find."
+msgstr ""
+
+#: includes/screen.php:532
+msgid "Searched with results"
+msgstr ""
+
+#: includes/screen.php:558
+msgid "Last field before leaving"
+msgstr ""
+
+#: includes/screen.php:558
+msgid "Visits that opened the checkout, filled something in and did not order; consent only."
+msgstr ""
+
+#: includes/screen.php:559
+msgid "Errors shown"
+msgstr ""
+
+#: includes/screen.php:559
+msgid "A field name means that field was empty or wrong. All pages, all visitors."
+msgstr ""
+
+#: includes/screen.php:561
+msgid "Fields used"
+msgstr ""
+
+#: includes/screen.php:561
+msgid "Share of all checkout views in which the field was used."
+msgstr ""
+
+#. translators: %s: product name.
+#: includes/screen.php:577
+msgid "Clicked in a list: %s"
+msgstr ""
+
+#. translators: %s: product name.
+#: includes/screen.php:579
+msgid "Added to cart: %s"
+msgstr ""
+
+#. translators: %s: product name.
+#: includes/screen.php:581
+msgid "Removed from cart: %s"
+msgstr ""
+
+#. translators: %s: name of the clicked element.
+#: includes/screen.php:583
+msgid "Click: %s"
+msgstr ""
+
+#. translators: %s: search term.
+#: includes/screen.php:585
+msgid "Searched: %s"
+msgstr ""
+
+#. translators: %s: search term.
+#: includes/screen.php:587
+msgid "Searched without results: %s"
+msgstr ""
+
+#. translators: %s: checkout field.
+#: includes/screen.php:589
+msgid "Checkout field: %s"
+msgstr ""
+
+#. translators: %s: error message or field.
+#: includes/screen.php:591
+msgid "Error: %s"
+msgstr ""
+
+#: includes/screen.php:621
+#: includes/screen.php:684
+msgid "Phone"
+msgstr ""
+
+#: includes/screen.php:621
+#: includes/screen.php:685
+msgid "Computer"
+msgstr ""
+
+#. translators: %s: number of pages.
+#: includes/screen.php:624
+msgid "%s page"
+msgid_plural "%s pages"
+msgstr[0] ""
+msgstr[1] ""
+
+#: includes/screen.php:631
+msgid "Latest visits"
+msgstr ""
+
+#: includes/screen.php:636
+msgid "Added to cart, no order"
+msgstr ""
+
+#: includes/screen.php:637
+msgid "With an order"
+msgstr ""
+
+#: includes/screen.php:639
+msgid "Which visits"
+msgstr ""
+
+#. translators: 1: number of visits, 2: number of days.
+#: includes/screen.php:642
+msgid "Last %1$d visits with consent to analytics, without names or contact details. Deleted after %2$d days. Open a visit to see its steps."
+msgstr ""
+
+#. translators: %d: number of days.
+#: includes/screen.php:679
+msgid "Today"
+msgstr ""
+
+#. translators: %d: number of days.
+#: includes/screen.php:679
+msgid "%d days"
+msgstr ""
+
+#: includes/screen.php:683
+msgid "All devices"
+msgstr ""
+
+#: includes/screen.php:691
+msgid "Nothing counted yet. Open the shop in a private window, leave the page and come back here. If nothing shows up, the server may block this address:"
+msgstr ""
+
+#. translators: %s: date.
+#: includes/screen.php:694
+msgid "Counting since %s."
+msgstr ""
+
+#: includes/screen.php:698
+msgid "Reports"
+msgstr ""
+
+#: includes/screen.php:699
+msgid "Period"
+msgstr ""
+
+#: includes/screen.php:699
+msgid "Device"
+msgstr ""

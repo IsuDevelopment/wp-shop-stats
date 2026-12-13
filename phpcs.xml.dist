@@ -1,0 +1,29 @@
+<?xml version="1.0"?>
+<ruleset name="IsuDev Shop Stats">
+    <description>IsuDev Shop Stats coding standards.</description>
+
+    <file>.</file>
+
+    <exclude-pattern>/vendor/*</exclude-pattern>
+    <exclude-pattern>/dist/*</exclude-pattern>
+    <exclude-pattern>/languages/*</exclude-pattern>
+
+    <arg name="extensions" value="php"/>
+    <arg name="colors"/>
+    <arg value="sp"/>
+
+    <rule ref="WordPress">
+        <exclude name="WordPress.Files.FileName"/>
+        <exclude name="Universal.Arrays.DisallowShortArraySyntax"/>
+    </rule>
+
+    <config name="minimum_wp_version" value="6.5"/>
+
+    <rule ref="WordPress.WP.I18n">
+        <properties>
+            <property name="text_domain" type="array">
+                <element value="isudev-shop-stats"/>
+            </property>
+        </properties>
+    </rule>
+</ruleset>

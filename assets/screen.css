@@ -1,0 +1,259 @@
+/* WooCommerce → Shop stats. One hue for all bars: they show size, not identity. */
+.ss-screen {
+	--ss-bar: #2271b1;
+	--ss-track: #eef0f2;
+	--ss-line: #dcdcde;
+	--ss-muted: #50575e;
+
+	max-width: 1200px;
+}
+
+.ss-screen .nav-tab-wrapper {
+	margin-bottom: 16px;
+}
+
+.ss-filters {
+	display: flex;
+	flex-wrap: wrap;
+	gap: 8px 24px;
+	margin-bottom: 16px;
+}
+
+.ss-links {
+	display: flex;
+	flex-wrap: wrap;
+	gap: 4px;
+}
+
+.ss-links a {
+	border-radius: 4px;
+	padding: 6px 10px;
+	text-decoration: none;
+}
+
+.ss-links a[aria-current] {
+	background: #1d2327;
+	color: #fff;
+}
+
+.ss-box {
+	background: #fff;
+	border: 1px solid var(--ss-line);
+	border-radius: 4px;
+	margin-bottom: 16px;
+	min-width: 0;
+	padding: 16px 20px 20px;
+}
+
+.ss-box h2 {
+	font-size: 15px;
+	margin: 0 0 4px;
+}
+
+.ss-note,
+.ss-empty {
+	color: var(--ss-muted);
+	margin: 0 0 14px;
+	max-width: 80ch;
+}
+
+.ss-box .ss-links {
+	margin: 0 0 12px -10px;
+}
+
+.ss-screen small {
+	color: var(--ss-muted);
+	font-size: 12px;
+	margin-left: 6px;
+}
+
+.ss-columns {
+	align-items: start;
+	display: grid;
+	gap: 0 16px;
+	grid-template-columns: repeat(auto-fit, minmax(min(100%, 420px), 1fr));
+}
+
+.ss-tiles {
+	display: grid;
+	gap: 16px;
+	grid-template-columns: repeat(auto-fit, minmax(130px, 1fr));
+	margin: 0;
+}
+
+.ss-tile dt {
+	color: var(--ss-muted);
+}
+
+.ss-tile dd {
+	font-size: 26px;
+	font-variant-numeric: tabular-nums;
+	font-weight: 600;
+	line-height: 1.3;
+	margin: 0;
+}
+
+.ss-bars,
+.ss-funnel {
+	list-style: none;
+	margin: 0;
+}
+
+.ss-bars li,
+.ss-step {
+	display: grid;
+	gap: 3px 12px;
+	grid-template-columns: minmax(0, 1fr) auto;
+	margin: 0 0 10px;
+}
+
+.ss-bar-name {
+	overflow-wrap: anywhere;
+}
+
+.ss-bar-value {
+	font-variant-numeric: tabular-nums;
+	font-weight: 600;
+}
+
+.ss-bar-value small {
+	font-weight: 400;
+}
+
+.ss-bar {
+	background: var(--ss-track);
+	border-radius: 0 4px 4px 0;
+	grid-column: 1 / -1;
+	height: 8px;
+	overflow: hidden;
+}
+
+.ss-bar i {
+	background: var(--ss-bar);
+	border-radius: 0 4px 4px 0;
+	display: block;
+	height: 100%;
+}
+
+.ss-funnel {
+	max-width: 760px;
+}
+
+.ss-step {
+	margin: 0;
+}
+
+.ss-step .ss-bar {
+	height: 14px;
+}
+
+.ss-lost {
+	border-left: 2px solid var(--ss-line);
+	color: var(--ss-muted);
+	margin: 6px 0 6px 4px;
+	padding: 2px 0 2px 12px;
+}
+
+.ss-lost.is-worst {
+	border-left-color: #b32d2e;
+	color: #b32d2e;
+	font-weight: 600;
+}
+
+.ss-scroll {
+	overflow-x: auto;
+}
+
+.ss-table {
+	border: 0;
+	box-shadow: none;
+}
+
+.ss-table :is(th, td) {
+	font-size: 13px;
+	font-variant-numeric: tabular-nums;
+	line-height: 1.5;
+	padding: 8px 10px;
+	text-align: right;
+	vertical-align: baseline;
+}
+
+.ss-table :is(th, td):first-child {
+	min-width: 180px;
+	text-align: left;
+}
+
+.ss-table th[scope="row"] {
+	font-weight: 400;
+}
+
+.ss-table thead a {
+	text-decoration: none;
+	white-space: nowrap;
+}
+
+.ss-table thead a[aria-current] {
+	color: #1d2327;
+	font-weight: 600;
+}
+
+.ss-table thead a[aria-current]::after {
+	content: " ↓";
+}
+
+.ss-visit {
+	border-top: 1px solid var(--ss-line);
+}
+
+.ss-visit summary {
+	cursor: pointer;
+	display: grid;
+	gap: 2px 12px;
+	grid-template-columns: 110px 90px minmax(0, 1fr) 80px 180px;
+	padding: 10px 4px;
+}
+
+.ss-visit summary:hover {
+	background: #f6f7f7;
+}
+
+.ss-visit ol {
+	list-style: none;
+	margin: 0 0 14px 4px;
+}
+
+.ss-visit li {
+	color: var(--ss-muted);
+	margin: 0;
+	padding: 3px 0;
+}
+
+.ss-visit li:is(.is-page, .is-add, .is-order) {
+	color: #1d2327;
+}
+
+.ss-visit li:is(.is-add, .is-order) {
+	font-weight: 600;
+}
+
+.ss-visit li.is-error {
+	color: #b32d2e;
+}
+
+.ss-visit time {
+	color: var(--ss-muted);
+	display: inline-block;
+	font-variant-numeric: tabular-nums;
+	font-weight: 400;
+	min-width: 70px;
+}
+
+@media (max-width: 782px) {
+	.ss-visit summary {
+		grid-template-columns: 1fr 1fr;
+	}
+
+	.ss-links a {
+		padding: 10px 12px;
+	}
+}
