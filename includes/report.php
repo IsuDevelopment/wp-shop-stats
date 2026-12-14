@@ -35,18 +35,93 @@ function get_totals( string $from, string $device ): array {
  * @param string $from   First day.
  * @param string $device Device.
  * @param int    $limit  Rows.
- * @return array<string, int>
+ * @return array<array-key, int> Label => number; PHP turns numeric labels into integers.
  */
 function get_labels( string $kind, string $from, string $device, int $limit = 30 ): array {
 	global $wpdb;
 
-	$rows = $wpdb->get_results( $wpdb->prepare( "SELECT label, SUM(n) AS n FROM %i WHERE kind = %s AND day >= %s AND device LIKE %s AND label <> '' GROUP BY label ORDER BY n DESC LIMIT %d", table( 'daily' ), $kind, $from, $device ? $device : '%', $limit ), ARRAY_A );
+	$rows = $wpdb->get_results( $wpdb->prepare( "SELECT label, SUM(n) AS n FROM %i WHERE kind = %s AND day >= %s AND device LIKE %s AND label <> '' GROUP BY label HAVING SUM(n) > 0 ORDER BY n DESC LIMIT %d", table( 'daily' ), $kind, $from, $device ? $device : '%', $limit ), ARRAY_A );
 
 	return \array_map( 'intval', \array_column( (array) $rows, 'n', 'label' ) );
 }
 
 /**
- * Numbers per product: see, pick, open, time, add, remove, sold.
+ * Objects of one kind (last page of a visitor, first page of a visit), largest first.
+ *
+ * @param string $kind   Kind whose label is a page type.
+ * @param string $from   First day.
+ * @param string $device Device.
+ * @return array<int, array{label: string, object_id: string, n: string}>
+ */
+function get_pages( string $kind, string $from, string $device ): array {
+	global $wpdb;
+
+	return (array) $wpdb->get_results( $wpdb->prepare( 'SELECT label, object_id, SUM(n) AS n FROM %i WHERE kind = %s AND day >= %s AND device LIKE %s GROUP BY label, object_id HAVING SUM(n) > 0 ORDER BY n DESC LIMIT 15', table( 'daily' ), $kind, $from, $device ? $device : '%' ), ARRAY_A );
+}
+
+/**
+ * Main numbers per day.
+ *
+ * @param string $from   First day.
+ * @param string $device Device.
+ * @return array<string, array<string, int>> Day => kind => number.
+ */
+function get_days( string $from, string $device ): array {
+	global $wpdb;
+
+	$rows = $wpdb->get_results( $wpdb->prepare( "SELECT day, kind, SUM(n) AS n FROM %i WHERE kind IN ('visitor','entry','add','order','value') AND day >= %s AND device LIKE %s GROUP BY day, kind", table( 'daily' ), $from, $device ? $device : '%' ), ARRAY_A );
+	$days = [];
+
+	foreach ( (array) $rows as $row ) {
+		$days[ $row['day'] ][ $row['kind'] ] = (int) $row['n'];
+	}
+
+	return $days;
+}
+
+/**
+ * Views, time, scrolling and speed per page type.
+ *
+ * @param string $from   First day.
+ * @param string $device Device.
+ * @return array<string, array<array-key, int>> Page type => page, time, 50, 100, good, fair, poor.
+ */
+function get_page_types( string $from, string $device ): array {
+	global $wpdb;
+
+	$rows  = $wpdb->get_results( $wpdb->prepare( "SELECT kind, label, SUM(n) AS n FROM %i WHERE kind IN ('page','time','scroll','speed') AND day >= %s AND device LIKE %s GROUP BY kind, label", table( 'daily' ), $from, $device ? $device : '%' ), ARRAY_A );
+	$types = [];
+
+	foreach ( (array) $rows as $row ) {
+		[ $page, $name ] = \explode( ':', $row['label'], 2 ) + [ 1 => $row['kind'] ];
+
+		// Version 0.2 counted time only on products, without a label.
+		$page = $page ? $page : 'product';
+
+		$types[ $page ][ $name ] = ( $types[ $page ][ $name ] ?? 0 ) + (int) $row['n'];
+	}
+
+	$types = \array_filter( $types, static fn( $type ) => ! empty( $type['page'] ) );
+	\uasort( $types, static fn( $a, $b ) => $b['page'] <=> $a['page'] );
+
+	return $types;
+}
+
+/**
+ * Views, time and scrolling of articles and pages.
+ *
+ * @param string $from   First day.
+ * @param string $device Device.
+ * @return array<int, array{object_id: string, page: string, time: string, half: string, full: string}>
+ */
+function get_contents( string $from, string $device ): array {
+	global $wpdb;
+
+	return (array) $wpdb->get_results( $wpdb->prepare( "SELECT object_id, SUM(IF(kind = 'page', n, 0)) AS page, SUM(IF(kind = 'time', n, 0)) AS time, SUM(IF(label IN ('post:50','page:50'), n, 0)) AS half, SUM(IF(label IN ('post:100','page:100'), n, 0)) AS full FROM %i WHERE object_id > 0 AND ((kind IN ('page','time') AND label IN ('post','page')) OR (kind = 'scroll' AND label IN ('post:50','post:100','page:50','page:100'))) AND day >= %s AND device LIKE %s GROUP BY object_id ORDER BY page DESC LIMIT 30", table( 'daily' ), $from, $device ? $device : '%' ), ARRAY_A );
+}
+
+/**
+ * Numbers per product: see, pick, open, time, gone, add, remove, sold.
  *
  * @param string $from   First day.
  * @param string $device Device.
@@ -55,12 +130,12 @@ function get_labels( string $kind, string $from, string $device, int $limit = 30
 function get_products( string $from, string $device ): array {
 	global $wpdb;
 
-	$rows = $wpdb->get_results( $wpdb->prepare( "SELECT object_id, IF(kind = 'page', 'open', kind) AS name, SUM(n) AS n FROM %i WHERE day >= %s AND device LIKE %s AND object_id > 0 AND (kind IN ('see','pick','time','add','remove','sold') OR (kind = 'page' AND label = 'product')) GROUP BY object_id, name", table( 'daily' ), $from, $device ? $device : '%' ), ARRAY_A );
+	$rows = $wpdb->get_results( $wpdb->prepare( "SELECT object_id, IF(kind = 'page', 'open', kind) AS name, SUM(n) AS n FROM %i WHERE day >= %s AND device LIKE %s AND object_id > 0 AND (kind IN ('see','pick','gone','add','remove','sold') OR (kind = 'page' AND label = 'product') OR (kind = 'time' AND label IN ('','product'))) GROUP BY object_id, name", table( 'daily' ), $from, $device ? $device : '%' ), ARRAY_A );
 	$data = [];
 
 	foreach ( (array) $rows as $row ) {
 		$id            = (int) $row['object_id'];
-		$data[ $id ] ??= \array_fill_keys( [ 'see', 'pick', 'open', 'time', 'add', 'remove', 'sold' ], 0 );
+		$data[ $id ] ??= \array_fill_keys( [ 'see', 'pick', 'open', 'time', 'gone', 'add', 'remove', 'sold' ], 0 );
 
 		$data[ $id ][ $row['name'] ] = (int) $row['n'];
 	}
@@ -96,50 +171,77 @@ function get_product_clicks( string $from, string $device, int $limit = 30 ): ar
 }
 
 /**
- * Visits that got at least as far as each step.
+ * Visitors that got at least as far as each step.
  *
  * @param string $from   First day.
  * @param string $device Device.
- * @return array<int, int> Step => visits.
+ * @return array<int, int> Step => visitors.
  */
 function get_funnel( string $from, string $device ): array {
-	global $wpdb;
+	$totals = get_totals( $from, $device );
+	$reach  = get_labels( 'reach', $from, $device );
+	$funnel = [ STEP_VISIT => $totals['visitor'] ?? 0 ];
 
-	$rows   = $wpdb->get_results( $wpdb->prepare( 'SELECT step, COUNT(*) AS n FROM %i WHERE started >= %s AND device LIKE %s GROUP BY step', table( 'visits' ), $from, $device ? $device : '%' ), ARRAY_A );
-	$ended  = \array_map( 'intval', \array_column( (array) $rows, 'n', 'step' ) );
-	$funnel = [];
-
-	foreach ( \range( STEP_VISIT, STEP_ORDER ) as $step ) {
-		$funnel[ $step ] = \array_sum( \array_filter( $ended, static fn( $last ) => $last >= $step, ARRAY_FILTER_USE_KEY ) );
+	foreach ( \range( STEP_PRODUCT, STEP_ORDER ) as $step ) {
+		$funnel[ $step ] = $reach[ $step ] ?? 0;
 	}
 
 	return $funnel;
 }
 
 /**
- * Visits, carts and orders per source.
+ * Visitors, carts, orders and their value per source or campaign.
  *
+ * @param string $kind   "from" or "camp", see visitor_rows().
  * @param string $from   First day.
  * @param string $device Device.
- * @return array<int, array{source: string, visits: string, carts: string, orders: string}>
+ * @return array<int, array{label: string, visitors: string, carts: string, orders: string, value: string}>
  */
-function get_sources( string $from, string $device ): array {
+function get_sources( string $kind, string $from, string $device ): array {
 	global $wpdb;
 
-	return (array) $wpdb->get_results( $wpdb->prepare( 'SELECT source, COUNT(*) AS visits, SUM(step >= %d) AS carts, SUM(step >= %d) AS orders FROM %i WHERE started >= %s AND device LIKE %s GROUP BY source ORDER BY visits DESC LIMIT 15', STEP_ADD, STEP_ORDER, table( 'visits' ), $from, $device ? $device : '%' ), ARRAY_A );
+	return (array) $wpdb->get_results( $wpdb->prepare( 'SELECT label, SUM(IF(kind = %s, n, 0)) AS visitors, SUM(IF(kind = %s, n, 0)) AS carts, SUM(IF(kind = %s, n, 0)) AS orders, SUM(IF(kind = %s, n, 0)) AS value FROM %i WHERE kind LIKE %s AND day >= %s AND device LIKE %s GROUP BY label HAVING visitors > 0 ORDER BY visitors DESC LIMIT 15', $kind, $kind . 'cart', $kind . 'order', $kind . 'value', table( 'daily' ), $kind . '%', $from, $device ? $device : '%' ), ARRAY_A );
 }
 
 /**
- * Last pages of visits without an order.
+ * Visits of new and returning visitors. Returning = this visitor number had an earlier visit that is still kept.
  *
  * @param string $from   First day.
  * @param string $device Device.
- * @return array<int, array{last_page: string, last_id: string, n: string}>
+ * @return array<string, array<string, string>> "new" and "back" => visits, carts, orders, value.
  */
-function get_exits( string $from, string $device ): array {
+function get_returning( string $from, string $device ): array {
 	global $wpdb;
 
-	return (array) $wpdb->get_results( $wpdb->prepare( "SELECT last_page, last_id, COUNT(*) AS n FROM %i WHERE step < %d AND last_page <> '' AND started >= %s AND device LIKE %s GROUP BY last_page, last_id ORDER BY n DESC LIMIT 15", table( 'visits' ), STEP_ORDER, $from, $device ? $device : '%' ), ARRAY_A );
+	$rows = $wpdb->get_results( $wpdb->prepare( "SELECT IF(v.started > f.started, 'back', 'new') AS type, COUNT(*) AS visits, SUM(v.step >= %d) AS carts, SUM(v.step >= %d) AS orders, SUM(v.value) AS value FROM %i v JOIN (SELECT visitor, MIN(started) AS started FROM %i WHERE visitor <> '' GROUP BY visitor) f ON f.visitor = v.visitor WHERE v.started >= %s AND v.device LIKE %s GROUP BY type", STEP_ADD, STEP_ORDER, table( 'visits' ), table( 'visits' ), $from, $device ? $device : '%' ), ARRAY_A );
+
+	return \array_column( (array) $rows, null, 'type' );
+}
+
+/**
+ * The way to each order: which visit it was, days since the first one, and where the visitor came from first.
+ *
+ * @param string $from   First day.
+ * @param string $device Device.
+ * @return array<int, array{visits: string, days: string, source: string}>
+ */
+function get_orders( string $from, string $device ): array {
+	global $wpdb;
+
+	return (array) $wpdb->get_results( $wpdb->prepare( "SELECT COUNT(*) AS visits, DATEDIFF(v.started, MIN(p.started)) AS days, SUBSTRING_INDEX(GROUP_CONCAT(p.source ORDER BY p.started SEPARATOR '\n'), '\n', 1) AS source FROM %i v JOIN %i p ON p.visitor = v.visitor AND p.started <= v.started WHERE v.visitor <> '' AND v.step = %d AND v.started >= %s AND v.device LIKE %s GROUP BY v.visit, v.started ORDER BY v.started DESC LIMIT 1000", table( 'visits' ), table( 'visits' ), STEP_ORDER, $from, $device ? $device : '%' ), ARRAY_A );
+}
+
+/**
+ * Products opened in the same visit, at least twice.
+ *
+ * @param string $from   First day.
+ * @param string $device Device.
+ * @return array<int, array{a: string, b: string, n: string}>
+ */
+function get_pairs( string $from, string $device ): array {
+	global $wpdb;
+
+	return (array) $wpdb->get_results( $wpdb->prepare( "SELECT x.object_id AS a, y.object_id AS b, COUNT(DISTINCT x.visit) AS n FROM %i v JOIN %i x ON x.visit = v.visit AND x.kind = 'page' AND x.label = 'product' JOIN %i y ON y.visit = v.visit AND y.kind = 'page' AND y.label = 'product' AND y.object_id > x.object_id WHERE v.started >= %s AND v.device LIKE %s GROUP BY x.object_id, y.object_id HAVING n > 1 ORDER BY n DESC LIMIT 20", table( 'visits' ), table( 'events' ), table( 'events' ), $from, $device ? $device : '%' ), ARRAY_A );
 }
 
 /**

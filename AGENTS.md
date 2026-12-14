@@ -6,22 +6,27 @@ Generic WooCommerce plugin: nothing shop-specific here. A shop adds its selector
 | --- | --- |
 | `isudev-shop-stats.php` | Header, constants, loads `includes/*.php` |
 | `collect.php` | Beacon endpoint, required by the main file for `POST …/isudev-shop-stats/v1/collect` before WooCommerce and the theme load, then exits. **Not a PHP file called directly**: SEO Host's firewall (ModSecurity rule 399822) bans a visitor's IP after ~7 requests to PHP files under `/wp-content/`. Only kinds in `BROWSER_KINDS` |
-| `includes/storage.php` | Shared with `collect.php`, which runs while plugins are still loading: **no hooks, nothing from WooCommerce**. Tables, steps, bots, label cleaning, writes |
+| `includes/storage.php` | Shared with `collect.php`, which runs while plugins are still loading: **no hooks, nothing from WooCommerce**. Tables, settings, who is left out, steps, bots, label cleaning, writes |
 | `includes/install.php` | Tables (`dbDelta` + option `isudev_shop_stats_db`), retention, daily cleanup |
 | `includes/cart.php` | Added, removed, ordered: counted on the server, so ad blockers and lost beacons do not matter |
 | `includes/frontend.php` | Page type, watched selectors, tracker script, privacy text |
 | `assets/tracker.js` | One beacon per page view, sent when the page is hidden |
 | `includes/report.php` | All read queries |
 | `includes/names.php` | Shown names of pages, steps, clicks, fields; plain text |
-| `includes/rest.php` | `GET isudev-shop-stats/v1/report?days&device`: the whole report in one response |
+| `includes/orders.php` | Shipping, payment, coupons, cities: read from the orders, nothing stored |
+| `includes/rest.php` | `GET isudev-shop-stats/v1/report?days&device`: the whole report in one response; `POST …/settings` |
 | `includes/screen.php` | Menu, skeleton, script with the first report inline |
 | `includes/update-checker.php` | Updates from GitHub releases; only in the release ZIP, the one copy with `vendor/` |
-| `src/` → `build/` | The screen: React on `@wordpress/components` (`app.js` state and tabs, `report.js` data and cache, `tabs.js` the six tabs, `parts.js` cards, bars, table, skeleton). **`build/` is committed**, so the plugin installs from git: run `npm run build` before a commit that touches `src/` |
+| `src/` → `build/` | The screen: React on `@wordpress/components` (`app.js` state and tabs, `report.js` data and cache, `tabs.js` the report tabs, `settings.js` the settings form, `parts.js` cards, bars, table, skeleton). **`build/` is committed**, so the plugin installs from git: run `npm run build` before a commit that touches `src/` |
 
 Rules:
 
 - Anonymous sums must stay anonymous: nothing that could point at a person may enter `daily`, and nothing is written to the device without consent.
-- Daily `kind`: page, entry, see, pick, time, click, search, none, field, error, add, remove, order, sold. A new kind goes into `BROWSER_KINDS` (if the browser sends it) and a report.
+- Daily `kind` (at most 10 characters): from the browser page, entry, landing, screen, see, pick, gone, time, scroll, speed, click, tap, search, none, lost, field, error; from the collector hour, browser, system, language; from the cart and orders add, remove, order, value, sold; once per visitor (`visitor_rows()`) visitor, reach, deeper, exit, from*, camp*. A new kind goes into `BROWSER_KINDS` (if the browser sends it) and a report.
+- `visitors` holds only today and is emptied with its salt by the first request of a new day (`day_salt()`). `add_visitor()` adds the difference between the old and the new state to `daily`, so `exit` rows may go back to 0 and `n` is signed. Never copy the key anywhere else.
+- Page HTML is cached: `do_enqueue()` may look at the role (logged-in pages are not cached), never at the IP address. The collector checks both.
+- Amounts of money are stored in hundredths.
+- Taps on links store the address, not the text: a theme may greet a customer by name.
 - "Added" counts placements, not pieces: WooCommerce fires no add hook when the Store API raises the quantity of a line already in the cart. "Sold" counts pieces.
 - Testing in headless Chrome: start with `--disable-blink-features=AutomationControlled` and `--user-agent=` as a **launch argument**. `page.setUserAgent()` does not change the beacon's header, and the collector drops "Headless".
 - Strings in English; Polish in `languages/`: run `bin/i18n.sh`, translate the new entries in the `.po`, run it again. The JSON file name contains a hash of `build/index.js`'s path, not of its content.

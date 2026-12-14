@@ -4,7 +4,7 @@ Tags: woocommerce, statistics, analytics, funnel, privacy
 Requires at least: 7.0
 Tested up to: 7.2
 Requires PHP: 8.2
-Stable tag: 0.2.1
+Stable tag: 0.3.0
 License: GPL-3.0-or-later
 License URI: https://www.gnu.org/licenses/gpl-3.0.html
 
@@ -12,9 +12,18 @@ First-party shop statistics for WooCommerce: drop-off, products, clicks, searche
 
 == Description ==
 
-Anonymous daily sums for everyone; the path of a single visit only with consent to analytics. See README.md for details and filters.
+Anonymous daily sums for everyone; the path of a single visit and returning visitors only with consent to analytics. See README.md for details and filters.
 
 == Changelog ==
+
+= 0.3.0 =
+* Settings: accounts (by role) and IP addresses or ranges that are not counted.
+* Visitors counted once a day without cookies: path to an order, last page, sources and campaigns with orders and their value now cover everyone. Can be switched off.
+* Orders tab, read from the orders: shipping and payment methods, coupons, cities, account or guest.
+* Traffic tab: day by day, time of day, first page, browser, system, screen width, language.
+* Pages tab: time, scrolling and loading speed, articles, addresses not found.
+* Clicks on all links and buttons; products opened when sold out.
+* With consent: returning visitors, visits before an order, the first source, products viewed together. Visits are kept for 90 days instead of 60, with one more cookie: isudev_ss_visitor.
 
 = 0.2.1 =
 * New versions are offered on the Plugins screen, from GitHub releases.

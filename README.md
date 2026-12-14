@@ -10,18 +10,31 @@ Download `isudev-shop-stats-<version>.zip` from [Releases](https://github.com/Is
 
 With Composer: add this repository as `vcs` and require `isudev/shop-stats`.
 
-## Two levels of data
+## What is collected
 
-| | Anonymous daily sums | Visits |
-| --- | --- | --- |
-| Who | Everyone except staff and bots | Only with analytics consent |
-| What | "Product 12 was opened 40 times on 13 December on phones" | The steps of one visit under a random number |
-| On the device | Nothing | Cookie `isudev_ss_visit`, 30 minutes after the last page |
-| Kept | 400 days | 60 days |
+| | Anonymous daily sums | Visitors of today | Visits |
+| --- | --- | --- | --- |
+| Who | Everyone not left out in the settings | The same, unless switched off or the browser sends Do Not Track / Global Privacy Control | Only with analytics consent |
+| What | "Product 12 was opened 40 times on 13 December on phones" | How far a visitor got today, only to count each one once | The steps of one visit under a random number, and whether the same browser came back |
+| On the device | Nothing | Nothing | Cookies `isudev_ss_visit` (30 minutes after the last page) and `isudev_ss_visitor` (90 days) |
+| Kept | 400 days | Until the day ends | 90 days |
+
+The key of a visitor is a hash of the IP address and the browser name with a random salt. The salt and the keys are deleted when the day ends, so nobody can be recognised on another day. Until then the key is personal data under the GDPR: describe it in the privacy policy, or switch it off in **Settings** → "Count every visitor once a day"; then visitors, the path to an order and sources cover only visits with consent.
 
 Never stored: name, email, IP address, user ID, order number. Emails and long numbers typed into the search are masked.
 
-List the cookie in the shop's cookie policy; a suggested text is in Settings → Privacy → Policy guide.
+Shipping and payment methods, coupons and cities are not collected: the Orders tab reads them from the shop's orders each time.
+
+List the cookies in the shop's cookie policy; a suggested text is in Settings → Privacy → Policy guide.
+
+## Who is not counted
+
+WooCommerce → Shop stats → **Settings**:
+
+- Accounts by role. Until somebody saves the settings: every role that can edit posts or manage the shop.
+- IP addresses and ranges (`203.0.113.7`, `203.0.113.0/24`, `2001:db8::/64`), also without logging in. Behind Cloudflare the visitor's own address is used; another proxy has to pass it on as `REMOTE_ADDR`.
+
+Both also leave out orders, on the Orders tab backwards too. Sums that were already counted stay.
 
 ## Consent
 

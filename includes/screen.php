@@ -59,11 +59,22 @@ function do_enqueue_screen( $hook ): void {
 		'path'       => REPORT,
 		'collect'    => \rest_url( COLLECT ),
 		'visitDays'  => VISIT_DAYS,
+		'everyone'   => get_options()['visitors'],
+		'currency'   => \get_woocommerce_currency(),
 		'visitSteps' => [
 			'add'   => STEP_ADD,
 			'order' => STEP_ORDER,
 		],
 	];
+
+	if ( \current_user_can( 'manage_woocommerce' ) ) {
+		$config['settings'] = [
+			'path'  => SAVE,
+			'saved' => get_options(),
+			'roles' => \array_map( 'translate_user_role', \wp_roles()->get_names() ),
+			'ip'    => own_range(),
+		];
+	}
 
 	$config['report'] = get_report( $config['days'], $config['device'] );
 

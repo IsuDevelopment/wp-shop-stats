@@ -43,6 +43,7 @@ function page_name( string $page ): string {
 		'post'     => \__( 'Article', 'isudev-shop-stats' ),
 		'page'     => \__( 'Page', 'isudev-shop-stats' ),
 		'other'    => \__( 'Other page', 'isudev-shop-stats' ),
+		'lost'     => \__( 'Page not found', 'isudev-shop-stats' ),
 	];
 
 	return $names[ $page ] ?? $page;
@@ -110,6 +111,10 @@ function label_name( string $label ): string {
 		'shipping'         => \__( 'Shipping method', 'isudev-shop-stats' ),
 		'payment'          => \__( 'Payment method', 'isudev-shop-stats' ),
 		'direct'           => \__( 'Direct', 'isudev-shop-stats' ),
+		'unknown'          => \__( 'Unknown', 'isudev-shop-stats' ),
+		'main'             => \__( 'Page content', 'isudev-shop-stats' ),
+		'header'           => \__( 'Header', 'isudev-shop-stats' ),
+		'footer'           => \__( 'Footer', 'isudev-shop-stats' ),
 	];
 
 	/**
@@ -159,7 +164,7 @@ function event_text( array $event ): string {
 		/* translators: %s: product name. */
 		'remove' => \sprintf( \__( 'Removed from cart: %s', 'isudev-shop-stats' ), plain_title( $id ) ),
 		/* translators: %s: name of the clicked element. */
-		'click'  => \sprintf( \__( 'Click: %s', 'isudev-shop-stats' ), label_name( $label ) ),
+		'click', 'tap' => \sprintf( \__( 'Click: %s', 'isudev-shop-stats' ), label_name( $label ) ),
 		/* translators: %s: search term. */
 		'search' => \sprintf( \__( 'Searched: %s', 'isudev-shop-stats' ), $label ),
 		/* translators: %s: search term. */

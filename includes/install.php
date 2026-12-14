@@ -11,11 +11,11 @@ namespace IsuDev\ShopStats;
 
 defined( 'ABSPATH' ) || exit;
 
-const DB_VERSION   = '1';
+const DB_VERSION   = '2';
 const DB_OPTION    = 'isudev_shop_stats_db';
 const CLEANUP_HOOK = 'isudev_shop_stats_cleanup';
 const DAILY_DAYS   = 400;
-const VISIT_DAYS   = 60;
+const VISIT_DAYS   = 90;
 
 \add_action( 'init', __NAMESPACE__ . '\\do_install' );
 \add_action( CLEANUP_HOOK, __NAMESPACE__ . '\\do_cleanup' );
@@ -42,6 +42,7 @@ function do_install(): void {
 	$daily   = table( 'daily' );
 	$visits  = table( 'visits' );
 	$events  = table( 'events' );
+	$today   = table( 'visitors' );
 
 	\dbDelta(
 		"CREATE TABLE {$daily} (
@@ -50,16 +51,29 @@ function do_install(): void {
   device char(1) NOT NULL,
   object_id bigint(20) unsigned NOT NULL DEFAULT 0,
   label varchar(60) NOT NULL DEFAULT '',
-  n int(10) unsigned NOT NULL DEFAULT 0,
+  n int(11) NOT NULL DEFAULT 0,
   PRIMARY KEY  (day,kind,device,object_id,label),
   KEY kind_day (kind,day)
 ) {$collate};
+CREATE TABLE {$today} (
+  visitor char(16) NOT NULL,
+  step tinyint(3) unsigned NOT NULL DEFAULT 0,
+  pages smallint(5) unsigned NOT NULL DEFAULT 0,
+  source varchar(60) NOT NULL DEFAULT '',
+  campaign varchar(60) NOT NULL DEFAULT '',
+  value int(10) unsigned NOT NULL DEFAULT 0,
+  last_page varchar(20) NOT NULL DEFAULT '',
+  last_id bigint(20) unsigned NOT NULL DEFAULT 0,
+  PRIMARY KEY  (visitor)
+) {$collate};
 CREATE TABLE {$visits} (
   visit char(16) NOT NULL,
+  visitor char(16) NOT NULL DEFAULT '',
   started datetime NOT NULL,
   ended datetime NOT NULL,
   device char(1) NOT NULL,
   source varchar(60) NOT NULL DEFAULT '',
+  campaign varchar(60) NOT NULL DEFAULT '',
   landing varchar(20) NOT NULL DEFAULT '',
   landing_id bigint(20) unsigned NOT NULL DEFAULT 0,
   last_page varchar(20) NOT NULL DEFAULT '',
@@ -67,8 +81,10 @@ CREATE TABLE {$visits} (
   step tinyint(3) unsigned NOT NULL DEFAULT 1,
   pages smallint(5) unsigned NOT NULL DEFAULT 0,
   events smallint(5) unsigned NOT NULL DEFAULT 0,
+  value int(10) unsigned NOT NULL DEFAULT 0,
   PRIMARY KEY  (visit),
-  KEY started (started)
+  KEY started (started),
+  KEY visitor (visitor,started)
 ) {$collate};
 CREATE TABLE {$events} (
   id bigint(20) unsigned NOT NULL AUTO_INCREMENT,
@@ -87,12 +103,14 @@ CREATE TABLE {$events} (
 }
 
 /**
- * Drop old rows.
+ * Drop old rows. Asking for today's salt deletes yesterday's visitors also on a day nobody came.
  *
  * @return void
  */
 function do_cleanup(): void {
 	global $wpdb;
+
+	day_salt();
 
 	$visits_from = now()->modify( '-' . VISIT_DAYS . ' days' )->format( 'Y-m-d 00:00:00' );
 

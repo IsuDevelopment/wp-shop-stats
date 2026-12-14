@@ -29,6 +29,12 @@
 	flex: 0 1 320px;
 }
 
+/* More choices than a phone is wide. */
+.ss-screen .components-base-control:has(.components-toggle-group-control) {
+	max-width: 100%;
+	overflow-x: auto;
+}
+
 .ss-choice .components-toggle-group-control {
 	background: #fff;
 }
@@ -150,6 +156,75 @@
 	border-left-color: #b32d2e;
 	color: #b32d2e;
 	font-weight: 600;
+}
+
+.ss-columns-chart {
+	--ss-height: 160px;
+
+	margin: 0;
+}
+
+.ss-columns-chart :is(figcaption, p) {
+	color: var(--ss-muted);
+	font-size: 12px;
+	margin: 0;
+}
+
+.ss-columns-chart p {
+	display: flex;
+	justify-content: space-between;
+	margin-top: 6px;
+}
+
+.ss-columns-chart ul {
+	align-items: end;
+	border-bottom: 1px solid #c3c4c7;
+	border-top: 1px dashed var(--ss-line);
+	display: flex;
+	height: var(--ss-height);
+	list-style: none;
+	margin: 4px 0 0;
+}
+
+/* The whole height answers to the pointer, not only the bar. */
+.ss-columns-chart li {
+	align-items: end;
+	display: flex;
+	flex: 1 1 0;
+	height: 100%;
+	justify-content: center;
+	margin: 0;
+	min-width: 0;
+	padding: 0 1px;
+}
+
+.ss-columns-chart i {
+	background: var(--ss-bar);
+	border-radius: 4px 4px 0 0;
+	flex: 0 1 28px;
+	min-width: 0;
+	transition: height 0.25s;
+}
+
+.ss-columns-chart li:is(:hover, :focus-visible) {
+	background: var(--ss-track);
+}
+
+.ss-roles {
+	display: grid;
+	gap: 10px 16px;
+	grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+	margin-bottom: 24px;
+}
+
+.ss-roles legend {
+	font-weight: 600;
+	margin-bottom: 10px;
+}
+
+.ss-ips {
+	margin-bottom: 12px;
+	max-width: 480px;
 }
 
 .ss-scroll {
@@ -312,7 +387,7 @@
 		animation: none;
 	}
 
-	.ss-bar i {
+	:is(.ss-bar, .ss-columns-chart) i {
 		transition: none;
 	}
 }

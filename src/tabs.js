@@ -8,7 +8,22 @@ import { __, _n, sprintf } from '@wordpress/i18n';
 /**
  * Internal dependencies
  */
-import { Bar, Bars, Box, Choice, Empty, Table, number, share } from './parts';
+import {
+	Bar,
+	Bars,
+	Box,
+	Choice,
+	Columns,
+	Empty,
+	Table,
+	Tiles,
+	columns,
+	duration,
+	languageName,
+	money,
+	number,
+	share,
+} from './parts';
 import { config } from './report';
 
 // Below this many visits a percentage says little.
@@ -58,31 +73,211 @@ function Funnel( { steps } ) {
 	);
 }
 
+const named = ( { name, url } ) =>
+	url ? <a href={ url }>{ name }</a> : name;
+
+// Whether every visitor is counted or only those with consent; see the settings.
+const whoNote = () =>
+	config.everyone
+		? __(
+				'Each visitor counts once a day, without cookies.',
+				'isudev-shop-stats'
+			)
+		: __(
+				'Only visits with consent to analytics: counting without cookies is switched off in the settings.',
+				'isudev-shop-stats'
+			);
+
+const SourceTable = ( { label, rows } ) => (
+	<Table
+		rows={ rows }
+		columns={ columns( [
+			[ 'name', label, named ],
+			[ 'visitors', __( 'Visitors', 'isudev-shop-stats' ) ],
+			[
+				'carts',
+				__( 'Added to cart', 'isudev-shop-stats' ),
+				( row ) => withShare( row.carts, row.visitors ),
+			],
+			[
+				'orders',
+				__( 'Ordered', 'isudev-shop-stats' ),
+				( row ) => withShare( row.orders, row.visitors ),
+			],
+			[
+				'value',
+				__( 'Value of orders', 'isudev-shop-stats' ),
+				( row ) => money( row.value ),
+			],
+		] ) }
+	/>
+);
+
+export function TrafficTab( { report } ) {
+	const { totals, days, hours, traits } = report;
+	const [ measure, setMeasure ] = useState( 'visitor' );
+	const measures = [
+		[ 'visitor', __( 'Visitors', 'isudev-shop-stats' ) ],
+		[ 'entry', __( 'Entries', 'isudev-shop-stats' ) ],
+		[ 'add', __( 'Added to cart', 'isudev-shop-stats' ) ],
+		[ 'order', __( 'Orders', 'isudev-shop-stats' ) ],
+		[ 'value', __( 'Value of orders', 'isudev-shop-stats' ) ],
+	];
+	const label = measures.find( ( [ key ] ) => key === measure )[ 1 ];
+	const traitNames = [
+		__( 'Browser', 'isudev-shop-stats' ),
+		__( 'System', 'isudev-shop-stats' ),
+		__( 'Screen width', 'isudev-shop-stats' ),
+	];
+
+	return (
+		<>
+			<Box
+				title={ __( 'Visitors', 'isudev-shop-stats' ) }
+				note={ whoNote() }
+			>
+				<Tiles
+					tiles={ [
+						[
+							__( 'Visitors', 'isudev-shop-stats' ),
+							number( totals.visitor ),
+						],
+						[
+							__( 'Page views', 'isudev-shop-stats' ),
+							number( totals.page ),
+						],
+						[
+							__( 'Left after one page', 'isudev-shop-stats' ),
+							share(
+								totals.visitor - totals.deeper,
+								totals.visitor
+							),
+						],
+						[
+							__( 'Visitors who ordered', 'isudev-shop-stats' ),
+							share(
+								report.funnel[ report.funnel.length - 1 ].n,
+								totals.visitor
+							),
+						],
+						[
+							__( 'Average time on a page', 'isudev-shop-stats' ),
+							totals.page
+								? duration( totals.time / totals.page )
+								: '–',
+						],
+					] }
+				/>
+			</Box>
+			<Box title={ __( 'Day by day', 'isudev-shop-stats' ) }>
+				<div className="ss-toolbar">
+					<Choice
+						label={ __( 'What to show', 'isudev-shop-stats' ) }
+						value={ measure }
+						onChange={ setMeasure }
+						options={ measures }
+					/>
+				</div>
+				<Columns
+					label={ label }
+					rows={ days.map( ( day ) => ( {
+						name: day.name,
+						n: day[ measure ],
+					} ) ) }
+					format={ measure === 'value' ? money : number }
+				/>
+			</Box>
+			<Box
+				title={ __( 'Which source buys', 'isudev-shop-stats' ) }
+				note={ __(
+					'The first source of the visitor that day.',
+					'isudev-shop-stats'
+				) }
+			>
+				<SourceTable
+					label={ __( 'Source', 'isudev-shop-stats' ) }
+					rows={ report.sources }
+				/>
+			</Box>
+			<Box
+				title={ __( 'Campaigns', 'isudev-shop-stats' ) }
+				note={ __(
+					'Links with utm_campaign in the address: newsletters, adverts, posts.',
+					'isudev-shop-stats'
+				) }
+			>
+				<SourceTable
+					label={ __( 'Campaign', 'isudev-shop-stats' ) }
+					rows={ report.camps }
+				/>
+			</Box>
+			<div className="ss-columns">
+				<Box title={ __( 'First page', 'isudev-shop-stats' ) }>
+					<Bars rows={ report.landings } all={ totals.entry } />
+				</Box>
+				<Box
+					title={ __( 'Time of day', 'isudev-shop-stats' ) }
+					note={ __(
+						'Entries by hour, in the time zone of the shop.',
+						'isudev-shop-stats'
+					) }
+				>
+					<Columns
+						label={ __( 'Entries by hour', 'isudev-shop-stats' ) }
+						rows={ Array.from( { length: 24 }, ( _, hour ) => {
+							const name = String( hour ).padStart( 2, '0' );
+
+							return {
+								name: `${ name }:00`,
+								n: hours[ name ] ?? hours[ hour ] ?? 0,
+							};
+						} ) }
+					/>
+				</Box>
+			</div>
+			<div className="ss-columns">
+				{ traits.map( ( rows, index ) => (
+					<Box key={ index } title={ traitNames[ index ] }>
+						<Bars rows={ rows } all={ totals.entry } />
+					</Box>
+				) ) }
+				<Box title={ __( 'Language', 'isudev-shop-stats' ) }>
+					<Bars
+						rows={ Object.entries( report.language )
+							.map( ( [ code, n ] ) => ( {
+								name: languageName( code ),
+								n,
+							} ) )
+							.sort( ( a, b ) => b.n - a.n ) }
+						all={ totals.entry }
+					/>
+				</Box>
+			</div>
+		</>
+	);
+}
+
 export function FunnelTab( { report } ) {
 	const { totals, funnel } = report;
-	const visits = funnel[ 0 ].n;
-	const tiles = [
-		[ __( 'Entries to the shop', 'isudev-shop-stats' ), totals.entry ],
-		[ __( 'Product views', 'isudev-shop-stats' ), totals.product ],
-		[ __( 'Added to cart', 'isudev-shop-stats' ), totals.add ],
-		[ __( 'Checkout views', 'isudev-shop-stats' ), totals.checkout ],
-		[ __( 'Orders placed', 'isudev-shop-stats' ), totals.order ],
-	];
-	let note = __(
-		'Only visits with consent to analytics. A visit that skipped a step and got further counts in the earlier steps too.',
-		'isudev-shop-stats'
-	);
+	const visitors = funnel[ 0 ].n;
+	let note =
+		whoNote() +
+		' ' +
+		__(
+			'A visitor who skipped a step and got further counts in the earlier steps too.',
+			'isudev-shop-stats'
+		);
 
-	if ( visits && visits < SMALL_SAMPLE ) {
+	if ( visitors && visitors < SMALL_SAMPLE ) {
 		note +=
 			' ' +
 			sprintf(
-				/* translators: %s: number of visits. */
+				/* translators: %s: number of visitors. */
 				__(
-					'So far %s visits: too few to trust the percentages.',
+					'So far %s visitors: too few to trust the percentages.',
 					'isudev-shop-stats'
 				),
-				number( visits )
+				number( visitors )
 			);
 	}
 
@@ -95,14 +290,34 @@ export function FunnelTab( { report } ) {
 					'isudev-shop-stats'
 				) }
 			>
-				<dl className="ss-tiles">
-					{ tiles.map( ( [ name, n ] ) => (
-						<div key={ name }>
-							<dt>{ name }</dt>
-							<dd>{ number( n ) }</dd>
-						</div>
-					) ) }
-				</dl>
+				<Tiles
+					tiles={ [
+						[
+							__( 'Entries to the shop', 'isudev-shop-stats' ),
+							number( totals.entry ),
+						],
+						[
+							__( 'Product views', 'isudev-shop-stats' ),
+							number( totals.product ),
+						],
+						[
+							__( 'Added to cart', 'isudev-shop-stats' ),
+							number( totals.add ),
+						],
+						[
+							__( 'Checkout views', 'isudev-shop-stats' ),
+							number( totals.checkout ),
+						],
+						[
+							__( 'Orders placed', 'isudev-shop-stats' ),
+							number( totals.order ),
+						],
+						[
+							__( 'Value of orders', 'isudev-shop-stats' ),
+							money( totals.value ),
+						],
+					] }
+				/>
 			</Box>
 			<Box
 				title={ __( 'Path to an order', 'isudev-shop-stats' ) }
@@ -110,63 +325,189 @@ export function FunnelTab( { report } ) {
 			>
 				<Funnel steps={ funnel } />
 			</Box>
-			<div className="ss-columns">
-				<Box
-					title={ __(
-						'Last page before leaving',
-						'isudev-shop-stats'
-					) }
-					note={ __(
-						'Visits without an order; consent only.',
-						'isudev-shop-stats'
-					) }
-				>
-					<Bars
-						rows={ report.exits }
-						all={ visits - funnel[ funnel.length - 1 ].n }
-					/>
-				</Box>
-				<Box
-					title={ __( 'Where they come from', 'isudev-shop-stats' ) }
-					note={ __(
-						'All entries, also without consent.',
-						'isudev-shop-stats'
-					) }
-				>
-					<Bars rows={ report.entries } all={ totals.entry } />
-				</Box>
-			</div>
 			<Box
-				title={ __( 'Which source buys', 'isudev-shop-stats' ) }
-				note={ __( 'Consent only.', 'isudev-shop-stats' ) }
+				title={ __( 'Last page before leaving', 'isudev-shop-stats' ) }
+				note={ __( 'Visitors without an order.', 'isudev-shop-stats' ) }
+			>
+				<Bars
+					rows={ report.exits }
+					all={ visitors - funnel[ funnel.length - 1 ].n }
+				/>
+			</Box>
+		</>
+	);
+}
+
+export function PagesTab( { report } ) {
+	const read = [
+		[ 'views', __( 'Views', 'isudev-shop-stats' ) ],
+		[
+			'time',
+			__( 'Average time', 'isudev-shop-stats' ),
+			( { time } ) => duration( time ),
+		],
+		[
+			'half',
+			__( 'Got to the middle', 'isudev-shop-stats' ),
+			( { half, views } ) => share( half, views ),
+		],
+		[
+			'full',
+			__( 'Got to the end', 'isudev-shop-stats' ),
+			( { full, views } ) => share( full, views ),
+		],
+	];
+
+	return (
+		<>
+			<Box
+				title={ __( 'How pages are read', 'isudev-shop-stats' ) }
+				note={ __(
+					'Fast = the largest picture or text showed up within 2.5 seconds, Google’s limit for a good result. Not every browser measures it.',
+					'isudev-shop-stats'
+				) }
 			>
 				<Table
-					rows={ report.sources }
-					columns={ [
-						{
-							key: 'name',
-							label: __( 'Source', 'isudev-shop-stats' ),
-							render: ( { name } ) => name,
-						},
-						{
-							key: 'visits',
-							label: __( 'Visits', 'isudev-shop-stats' ),
-							render: ( row ) => number( row.visits ),
-						},
-						{
-							key: 'carts',
-							label: __( 'Added to cart', 'isudev-shop-stats' ),
-							render: ( row ) =>
-								withShare( row.carts, row.visits ),
-						},
-						{
-							key: 'orders',
-							label: __( 'Ordered', 'isudev-shop-stats' ),
-							render: ( row ) =>
-								withShare( row.orders, row.visits ),
-						},
+					rows={ report.types }
+					columns={ columns( [
+						[ 'name', __( 'Page', 'isudev-shop-stats' ), named ],
+						...read,
+						[
+							'good',
+							__( 'Fast', 'isudev-shop-stats' ),
+							( { good, measured } ) => share( good, measured ),
+						],
+					] ) }
+				/>
+			</Box>
+			<Box title={ __( 'Articles and pages', 'isudev-shop-stats' ) }>
+				<Table
+					rows={ report.contents }
+					columns={ columns( [
+						[ 'name', __( 'Title', 'isudev-shop-stats' ), named ],
+						...read,
+					] ) }
+				/>
+			</Box>
+			<Box
+				title={ __( 'Addresses not found', 'isudev-shop-stats' ) }
+				note={ __(
+					'Visitors got an error page here. Redirect the ones that repeat.',
+					'isudev-shop-stats'
+				) }
+			>
+				<Bars rows={ report.lost } />
+			</Box>
+		</>
+	);
+}
+
+export function OrdersTab( { report } ) {
+	const { total, limit, shipping, payment, coupons, cities, accounts } =
+		report.orders;
+	const table = ( label, rows, paid = false ) => (
+		<Table
+			rows={ rows }
+			columns={ columns( [
+				[ 'name', label, named ],
+				[
+					'n',
+					__( 'Orders', 'isudev-shop-stats' ),
+					( { n } ) => withShare( n, total.n ),
+				],
+				...( paid
+					? [
+							[
+								'paid',
+								__( 'Paid or accepted', 'isudev-shop-stats' ),
+								( row ) => withShare( row.paid, row.n ),
+							],
+						]
+					: [] ),
+				[
+					'value',
+					__( 'Average order', 'isudev-shop-stats' ),
+					( { value, n } ) => money( value / n ),
+				],
+			] ) }
+		/>
+	);
+
+	return (
+		<>
+			<Box
+				title={ __( 'Orders', 'isudev-shop-stats' ) }
+				note={
+					__(
+						'Read from the orders themselves, also from before this plugin. Orders typed in by staff and the accounts and addresses left out in the settings are not here.',
+						'isudev-shop-stats'
+					) +
+					( total.n >= limit
+						? ' ' +
+							sprintf(
+								/* translators: %s: number of orders. */
+								__(
+									'Only the latest %s orders.',
+									'isudev-shop-stats'
+								),
+								number( limit )
+							)
+						: '' )
+				}
+			>
+				<Tiles
+					tiles={ [
+						[
+							__( 'Orders', 'isudev-shop-stats' ),
+							number( total.n ),
+						],
+						[
+							__( 'Paid or accepted', 'isudev-shop-stats' ),
+							share( total.paid, total.n ),
+						],
+						[
+							__( 'Value of orders', 'isudev-shop-stats' ),
+							money( total.value ),
+						],
+						[
+							__( 'Average order', 'isudev-shop-stats' ),
+							total.n ? money( total.value / total.n ) : '–',
+						],
+						[
+							__( 'Pieces per order', 'isudev-shop-stats' ),
+							total.n
+								? number(
+										Math.round(
+											( 10 * total.items ) / total.n
+										) / 10
+									)
+								: '–',
+						],
 					] }
 				/>
+			</Box>
+			<Box title={ __( 'Shipping methods', 'isudev-shop-stats' ) }>
+				{ table( __( 'Method', 'isudev-shop-stats' ), shipping ) }
+			</Box>
+			<Box
+				title={ __( 'Payment methods', 'isudev-shop-stats' ) }
+				note={ __(
+					'A low share of paid orders points at a payment that fails or that people give up.',
+					'isudev-shop-stats'
+				) }
+			>
+				{ table( __( 'Method', 'isudev-shop-stats' ), payment, true ) }
+			</Box>
+			<div className="ss-columns">
+				<Box title={ __( 'Coupons', 'isudev-shop-stats' ) }>
+					{ table( __( 'Code', 'isudev-shop-stats' ), coupons ) }
+				</Box>
+				<Box title={ __( 'Account or guest', 'isudev-shop-stats' ) }>
+					{ table( __( 'Order', 'isudev-shop-stats' ), accounts ) }
+				</Box>
+			</div>
+			<Box title={ __( 'Cities', 'isudev-shop-stats' ) }>
+				{ table( __( 'City', 'isudev-shop-stats' ), cities ) }
 			</Box>
 		</>
 	);
@@ -194,7 +535,7 @@ export function ProductsTab( { report } ) {
 			);
 	}, [ report, search, show, sort ] );
 
-	const columns = [
+	const numbers = [
 		[
 			'see',
 			__( 'Seen in lists', 'isudev-shop-stats' ),
@@ -211,16 +552,14 @@ export function ProductsTab( { report } ) {
 			( { open } ) => number( open ),
 		],
 		[
+			'gone',
+			__( 'Opened when sold out', 'isudev-shop-stats' ),
+			( { gone } ) => number( gone ),
+		],
+		[
 			'time',
 			__( 'Average time', 'isudev-shop-stats' ),
-			( { time, open } ) =>
-				open
-					? sprintf(
-							/* translators: %s: number of seconds. */
-							__( '%s s', 'isudev-shop-stats' ),
-							number( time )
-						)
-					: '–',
+			( { time, open } ) => ( open ? duration( time ) : '–' ),
 		],
 		[
 			'add',
@@ -309,7 +648,7 @@ export function ProductsTab( { report } ) {
 							</span>
 						),
 					},
-					...columns,
+					...numbers,
 				] }
 			/>
 			{ rows.length > limit && (
@@ -381,6 +720,15 @@ export function ClicksTab( { report } ) {
 					/>
 				</Box>
 			</div>
+			<Box
+				title={ __( 'Other links and buttons', 'isudev-shop-stats' ) }
+				note={ __(
+					'Everything else that can be clicked, except on account and checkout pages.',
+					'isudev-shop-stats'
+				) }
+			>
+				<Bars rows={ report.taps } />
+			</Box>
 			<Box title={ __( 'Clicks on product pages', 'isudev-shop-stats' ) }>
 				<Table
 					rows={ report.details }
@@ -472,6 +820,90 @@ export function CheckoutTab( { report } ) {
 	);
 }
 
+function Loyalty( { types, orders, days, visits, sources, pairs } ) {
+	return (
+		<>
+			<Box
+				title={ __( 'New and returning', 'isudev-shop-stats' ) }
+				note={ sprintf(
+					/* translators: %d: number of days. */
+					__(
+						'Consent only. Came back = the same browser was here earlier in the last %d days.',
+						'isudev-shop-stats'
+					),
+					config.visitDays
+				) }
+			>
+				<Table
+					rows={ types }
+					columns={ columns( [
+						[ 'name', __( 'Visit', 'isudev-shop-stats' ), named ],
+						[ 'visits', __( 'Visits', 'isudev-shop-stats' ) ],
+						[
+							'carts',
+							__( 'Added to cart', 'isudev-shop-stats' ),
+							( row ) => withShare( row.carts, row.visits ),
+						],
+						[
+							'orders',
+							__( 'Ordered', 'isudev-shop-stats' ),
+							( row ) => withShare( row.orders, row.visits ),
+						],
+						[
+							'value',
+							__( 'Value of orders', 'isudev-shop-stats' ),
+							( row ) => money( row.value ),
+						],
+					] ) }
+				/>
+			</Box>
+			<div className="ss-columns">
+				<Box
+					title={ __(
+						'How many visits an order takes',
+						'isudev-shop-stats'
+					) }
+					note={
+						orders
+							? sprintf(
+									/* translators: %s: number of days. */
+									__(
+										'Consent only. On average %s days from the first visit.',
+										'isudev-shop-stats'
+									),
+									number( days )
+								)
+							: __( 'Consent only.', 'isudev-shop-stats' )
+					}
+				>
+					<Bars rows={ visits } all={ orders } />
+				</Box>
+				<Box
+					title={ __(
+						'What first brought the buyers',
+						'isudev-shop-stats'
+					) }
+					note={ __(
+						'Source of the first visit of those who ordered; consent only.',
+						'isudev-shop-stats'
+					) }
+				>
+					<Bars rows={ sources } all={ orders } />
+				</Box>
+			</div>
+			<Box
+				title={ __( 'Viewed together', 'isudev-shop-stats' ) }
+				note={ __(
+					'Products opened in the same visit, at least twice; consent only. Good candidates for upsells.',
+					'isudev-shop-stats'
+				) }
+			>
+				<Bars rows={ pairs } />
+			</Box>
+		</>
+	);
+}
+
 export function VisitsTab( { report } ) {
 	const [ show, setShow ] = useState( 'all' );
 	const { add, order } = config.visitSteps;
@@ -486,77 +918,95 @@ export function VisitsTab( { report } ) {
 		.slice( 0, 50 );
 
 	return (
-		<Box
-			title={ __( 'Latest visits', 'isudev-shop-stats' ) }
-			note={ sprintf(
-				/* translators: 1: number of visits, 2: number of days. */
-				__(
-					'Last %1$d visits with consent to analytics, without names or contact details. Deleted after %2$d days. Open a visit to see its steps.',
-					'isudev-shop-stats'
-				),
-				50,
-				config.visitDays
-			) }
-		>
-			<div className="ss-toolbar">
-				<Choice
-					label={ __( 'Which visits', 'isudev-shop-stats' ) }
-					value={ show }
-					onChange={ setShow }
-					options={ [
-						[ 'all', __( 'All', 'isudev-shop-stats' ) ],
-						[
-							'cart',
-							__(
-								'Added to cart, no order',
-								'isudev-shop-stats'
-							),
-						],
-						[ 'order', __( 'With an order', 'isudev-shop-stats' ) ],
-					] }
-				/>
-			</div>
-			{ ! visits.length && <Empty /> }
-			{ visits.map( ( visit, index ) => (
-				<PanelBody
-					key={ `${ show }-${ index }` }
-					initialOpen={ false }
-					className="ss-visit"
-					title={
-						<span className="ss-visit-title">
-							<span>{ visit.date }</span>
-							<span>
-								{ visit.device === 'm'
-									? __( 'Phone', 'isudev-shop-stats' )
-									: __( 'Computer', 'isudev-shop-stats' ) }
+		<>
+			<Loyalty { ...report.loyalty } />
+			<Box
+				title={ __( 'Latest visits', 'isudev-shop-stats' ) }
+				note={ sprintf(
+					/* translators: 1: number of visits, 2: number of days. */
+					__(
+						'Last %1$d visits with consent to analytics, without names or contact details. Deleted after %2$d days. Open a visit to see its steps.',
+						'isudev-shop-stats'
+					),
+					50,
+					config.visitDays
+				) }
+			>
+				<div className="ss-toolbar">
+					<Choice
+						label={ __( 'Which visits', 'isudev-shop-stats' ) }
+						value={ show }
+						onChange={ setShow }
+						options={ [
+							[ 'all', __( 'All', 'isudev-shop-stats' ) ],
+							[
+								'cart',
+								__(
+									'Added to cart, no order',
+									'isudev-shop-stats'
+								),
+							],
+							[
+								'order',
+								__( 'With an order', 'isudev-shop-stats' ),
+							],
+						] }
+					/>
+				</div>
+				{ ! visits.length && <Empty /> }
+				{ visits.map( ( visit, index ) => (
+					<PanelBody
+						key={ `${ show }-${ index }` }
+						initialOpen={ false }
+						className="ss-visit"
+						title={
+							<span className="ss-visit-title">
+								<span>{ visit.date }</span>
+								<span>
+									{ visit.device === 'm'
+										? __( 'Phone', 'isudev-shop-stats' )
+										: __(
+												'Computer',
+												'isudev-shop-stats'
+											) }
+								</span>
+								<span>{ visit.source }</span>
+								<span>
+									{ sprintf(
+										/* translators: %s: number of pages. */
+										_n(
+											'%s page',
+											'%s pages',
+											visit.pages,
+											'isudev-shop-stats'
+										),
+										number( visit.pages )
+									) }
+								</span>
+								<strong>
+									{ visit.result }
+									{ visit.value > 0 &&
+										` (${ money( visit.value ) })` }
+								</strong>
 							</span>
-							<span>{ visit.source }</span>
-							<span>
-								{ sprintf(
-									/* translators: %s: number of pages. */
-									_n(
-										'%s page',
-										'%s pages',
-										visit.pages,
-										'isudev-shop-stats'
-									),
-									number( visit.pages )
-								) }
-							</span>
-							<strong>{ visit.result }</strong>
-						</span>
-					}
-				>
-					<ol>
-						{ visit.events.map( ( { time, kind, text }, step ) => (
-							<li key={ step } className={ `is-${ kind }` }>
-								<time>{ time }</time>
-								<span>{ text }</span>
-							</li>
-						) ) }
-					</ol>
-				</PanelBody>
-			) ) }
-		</Box>
+						}
+					>
+						<ol>
+							{ visit.events.map(
+								( { time, kind, text }, step ) => (
+									<li
+										key={ step }
+										className={ `is-${ kind }` }
+									>
+										<time>{ time }</time>
+										<span>{ text }</span>
+									</li>
+								)
+							) }
+						</ol>
+					</PanelBody>
+				) ) }
+			</Box>
+		</>
 	);
 }

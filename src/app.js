@@ -11,16 +11,25 @@ import { addQueryArgs, getQueryArg } from '@wordpress/url';
  */
 import { Choice, Skeleton } from './parts';
 import { config, useReport } from './report';
+import { SettingsTab } from './settings';
 import {
 	CheckoutTab,
 	ClicksTab,
 	FunnelTab,
+	OrdersTab,
+	PagesTab,
 	ProductsTab,
 	SearchTab,
+	TrafficTab,
 	VisitsTab,
 } from './tabs';
 
 const tabs = [
+	{
+		name: 'traffic',
+		title: __( 'Traffic', 'isudev-shop-stats' ),
+		Tab: TrafficTab,
+	},
 	{
 		name: 'funnel',
 		title: __( 'Where they drop off', 'isudev-shop-stats' ),
@@ -30,6 +39,11 @@ const tabs = [
 		name: 'products',
 		title: __( 'Products', 'isudev-shop-stats' ),
 		Tab: ProductsTab,
+	},
+	{
+		name: 'pages',
+		title: __( 'Pages', 'isudev-shop-stats' ),
+		Tab: PagesTab,
 	},
 	{
 		name: 'clicks',
@@ -47,16 +61,26 @@ const tabs = [
 		Tab: CheckoutTab,
 	},
 	{
+		name: 'orders',
+		title: __( 'Orders', 'isudev-shop-stats' ),
+		Tab: OrdersTab,
+	},
+	{
 		name: 'visits',
 		title: __( 'Visits', 'isudev-shop-stats' ),
 		Tab: VisitsTab,
 	},
-];
+	config.settings && {
+		name: 'settings',
+		title: __( 'Settings', 'isudev-shop-stats' ),
+		Tab: SettingsTab,
+	},
+].filter( Boolean );
 
 const wanted = getQueryArg( window.location.href, 'tab' );
 const firstTab = tabs.some( ( { name } ) => name === wanted )
 	? wanted
-	: 'funnel';
+	: 'traffic';
 
 export default function App() {
 	const [ tab, setTab ] = useState( firstTab );

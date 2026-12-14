@@ -3,7 +3,7 @@
  * Plugin Name:          IsuDev Shop Stats
  * Plugin URI:           https://github.com/IsuDevelopment/wp-shop-stats
  * Description:          First-party shop statistics for WooCommerce: where visitors drop off, what they view, click and search for. Anonymous daily sums for everyone, linked visits only with analytics consent. No external services.
- * Version:              0.2.1
+ * Version:              0.3.0
  * Requires at least:    7.0
  * Requires PHP:         8.2
  * Requires Plugins:     woocommerce
@@ -24,7 +24,7 @@ namespace IsuDev\ShopStats;
 
 defined( 'ABSPATH' ) || exit;
 
-const VERSION = '0.2.1';
+const VERSION = '0.3.0';
 const FILE    = __FILE__;
 const COLLECT = 'isudev-shop-stats/v1/collect';
 

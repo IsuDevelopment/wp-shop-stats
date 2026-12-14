@@ -1,7 +1,8 @@
 /**
  * IsuDev Shop Stats, browser side. Counts what happens on one page view and sends it with one beacon when the page is
  * hidden. Without consent only sums leave the browser and nothing is stored on the device. With analytics consent the
- * cookie `isudev_ss_visit` holds a random visit number for 30 minutes, so the steps of one visit can be linked.
+ * cookie `isudev_ss_visit` holds a random visit number for 30 minutes, so the steps of one visit can be linked, and
+ * `isudev_ss_visitor` a random visitor number for as long as visits are kept, so a visitor who comes back is known.
  *
  * Public API: window.isudevShopStats
  * - click( name, value = '', productId = 0 ): count a click the selectors cannot describe
@@ -11,24 +12,25 @@
 ( () => {
 	const config = window.isudevShopStatsConfig;
 
-	// Staff and automated browsers are not counted.
-	if (
-		! config ||
-		navigator.webdriver ||
-		document.getElementById( 'wpadminbar' )
-	) {
+	// Automated browsers are not counted. Staff do not get the configuration.
+	if ( ! config || navigator.webdriver ) {
 		return;
 	}
 
-	const COOKIE = 'isudev_ss_visit';
+	const VISIT = 'isudev_ss_visit';
+	const VISITOR = 'isudev_ss_visitor';
 	const VISIT_SECONDS = 1800;
+	const VISITOR_SECONDS = config.days * 86400;
 	const productId = config.page === 'product' ? config.id : 0;
 
 	let daily = new Map();
 	let steps = [];
 	let seen = new Set();
 	let visit = '';
+	let visitor = '';
 	let source = '';
+	let campaign = '';
+	let painted = 0;
 	let seconds = 0;
 	let lastInput = 0;
 	let liveSearch = null;
@@ -117,15 +119,20 @@
 
 	/* Consent and the visit cookie ------------------------------------------------------------------------------ */
 
-	const readCookie = () =>
+	const readCookie = ( name ) =>
 		document.cookie.match(
-			/(?:^|; )isudev_ss_visit=([0-9a-f]{16})(?:;|$)/
+			new RegExp( `(?:^|; )${ name }=([0-9a-f]{16})(?:;|$)` )
 		)?.[ 1 ] || '';
 
-	const writeCookie = ( value, age ) => {
+	const writeCookie = ( name, value, age ) => {
 		const secure = window.location.protocol === 'https:' ? ';Secure' : '';
 
-		document.cookie = `${ COOKIE }=${ value };path=/;max-age=${ age };SameSite=Lax${ secure }`;
+		document.cookie = `${ name }=${ value };path=/;max-age=${ age };SameSite=Lax${ secure }`;
+	};
+
+	const keepCookies = () => {
+		writeCookie( VISIT, visit, VISIT_SECONDS );
+		writeCookie( VISITOR, visitor, VISITOR_SECONDS );
 	};
 
 	const randomId = () =>
@@ -136,14 +143,16 @@
 	const setConsent = ( allowed ) => {
 		if ( ! allowed ) {
 			visit = '';
+			visitor = '';
 			steps = [];
 
-			if ( readCookie() ) {
-				writeCookie( '', 0 );
-			}
+			[ VISIT, VISITOR ].forEach(
+				( name ) => readCookie( name ) && writeCookie( name, '', 0 )
+			);
 		} else if ( ! visit ) {
-			visit = readCookie() || randomId();
-			writeCookie( visit, VISIT_SECONDS );
+			visit = readCookie( VISIT ) || randomId();
+			visitor = readCookie( VISITOR ) || randomId();
+			keepCookies();
 			step( 'page', config.id, config.page );
 		}
 	};
@@ -234,6 +243,8 @@
 	/* Clicks and fields ------------------------------------------------------------------------------------------ */
 
 	const watch = ( event ) => {
+		let counted = false;
+
 		config.clicks.forEach( ( [ selector, name, value ] ) => {
 			const element =
 				( value === 'value' ) === ( event.type === 'change' ) &&
@@ -249,6 +260,8 @@
 				return;
 			}
 
+			counted = true;
+
 			const label =
 				{ text: element.textContent, value: element.value }[ value ] ||
 				'';
@@ -261,6 +274,51 @@
 				text( label ? `${ name }: ${ text( label ) }` : name )
 			);
 		} );
+
+		return counted;
+	};
+
+	// Any other link or button. Links by address and not by text, which may greet a customer by name. Not on pages
+	// that show the customer's own data.
+	const countTap = ( target ) => {
+		const element = target.closest?.(
+			'a[href], button, summary, [role="button"]'
+		);
+
+		if (
+			! element ||
+			[ 'account', 'checkout', 'order' ].includes( config.page )
+		) {
+			return;
+		}
+
+		let name =
+			text( element.getAttribute( 'aria-label' ) ) ||
+			text( element.textContent );
+
+		if ( element.href ) {
+			const { protocol, origin, host, pathname, hash } = element;
+
+			if ( protocol === 'tel:' || protocol === 'mailto:' ) {
+				name = protocol;
+			} else if ( origin !== window.location.origin ) {
+				name = host;
+			} else {
+				name =
+					pathname === window.location.pathname && hash
+						? hash
+						: pathname;
+			}
+		}
+
+		const area =
+			[ 'main', 'footer', 'header, nav' ].find( ( selector ) =>
+				element.closest( selector )
+			) || 'main';
+
+		if ( name ) {
+			once( 'tap', 0, text( `${ area.split( ',' )[ 0 ] }: ${ name }` ) );
+		}
 	};
 
 	const onClick = ( event ) => {
@@ -276,7 +334,9 @@
 			liveSearch = null;
 		}
 
-		watch( event );
+		if ( ! watch( event ) && ! ( card && cardId( card ) ) ) {
+			countTap( event.target );
+		}
 	};
 
 	const onFocus = ( { target } ) => {
@@ -310,6 +370,69 @@
 		}
 	};
 
+	/* Scrolling and speed ---------------------------------------------------------------------------------------- */
+
+	// Quarters of the page the visitor got to. Products are too many to keep one by one.
+	const countScroll = () => {
+		const { scrollHeight } = document.documentElement;
+		const part = ( window.scrollY + window.innerHeight ) / scrollHeight;
+
+		[ 25, 50, 75, 100 ].forEach( ( mark ) => {
+			// The last pixels are hard to reach on a phone.
+			if ( part >= Math.min( mark, 97 ) / 100 ) {
+				once(
+					'scroll',
+					productId ? 0 : config.id,
+					`${ config.page }:${ mark }`,
+					false
+				);
+			}
+		} );
+	};
+
+	// Largest Contentful Paint, in the three grades Google uses.
+	const countSpeed = () => {
+		const grade =
+			( painted <= 2500 && 'good' ) ||
+			( painted <= 4000 && 'fair' ) ||
+			'poor';
+
+		count( 'speed', 0, `${ config.page }:${ grade }` );
+		painted = -1;
+	};
+
+	const watchSpeed = () => {
+		try {
+			new window.PerformanceObserver( ( list ) => {
+				const start =
+					window.performance.getEntriesByType( 'navigation' )[ 0 ]
+						?.activationStart || 0;
+
+				if ( painted >= 0 ) {
+					painted = Math.max(
+						1,
+						list.getEntries().at( -1 ).startTime - start
+					);
+				}
+			} ).observe( { type: 'largest-contentful-paint', buffered: true } );
+		} catch {
+			// The browser does not measure it.
+		}
+	};
+
+	const screenSize = () => {
+		const sizes = [ 360, 390, 430, 768, 1024, 1440, 1920 ];
+		const next = sizes.findIndex( ( size ) => window.innerWidth < size );
+
+		if ( next === 0 ) {
+			return '< 360';
+		}
+
+		return next < 0
+			? '≥ 1920'
+			: `${ sizes[ next - 1 ] }–${ sizes[ next ] - 1 }`;
+	};
+
 	/* Page view -------------------------------------------------------------------------------------------------- */
 
 	const begin = ( entry ) => {
@@ -319,12 +442,29 @@
 		visit = '';
 		seconds = 0;
 		lastInput = Date.now();
-		source = entry ? findSource() : '';
+		source = '';
+		campaign = '';
 
 		count( 'page', config.id, config.page );
 
 		if ( entry ) {
+			source = findSource();
+			campaign = text(
+				new URLSearchParams( window.location.search ).get(
+					'utm_campaign'
+				)
+			).toLowerCase();
 			count( 'entry', 0, source );
+			count( 'landing', config.id, config.page );
+			count( 'screen', 0, screenSize() );
+		}
+
+		if ( config.gone ) {
+			count( 'gone', config.id );
+		}
+
+		if ( config.page === 'lost' ) {
+			count( 'lost', 0, text( window.location.pathname ) );
 		}
 
 		checkConsent();
@@ -339,8 +479,14 @@
 		checkConsent();
 		commitLiveSearch();
 
+		countScroll();
+
+		if ( painted > 0 ) {
+			countSpeed();
+		}
+
 		if ( seconds ) {
-			count( 'time', productId, '', seconds );
+			count( 'time', config.id, config.page, seconds );
 			seconds = 0;
 		}
 
@@ -349,18 +495,18 @@
 		}
 
 		const now = Date.now();
-		const body = { d: [ ...daily.values() ] };
+		const body = { d: [ ...daily.values() ], s: source, c: campaign };
 
 		if ( visit ) {
 			body.v = visit;
-			body.s = source;
+			body.u = visitor;
 			body.h = steps.map( ( [ kind, id, label, at ] ) => [
 				kind,
 				id,
 				label,
 				Math.round( ( now - at ) / 1000 ),
 			] );
-			writeCookie( visit, VISIT_SECONDS );
+			keepCookies();
 		}
 
 		navigator.sendBeacon( config.url, JSON.stringify( body ) );
@@ -371,6 +517,7 @@
 	const start = () => {
 		begin( isEntry() );
 		scan();
+		watchSpeed();
 
 		let scanning = 0;
 
@@ -404,20 +551,31 @@
 				)
 		);
 
-		// Time on a product: visible tab, some input in the last 30 seconds.
-		if ( productId ) {
-			window.setInterval( () => {
-				if ( ! document.hidden && Date.now() - lastInput < 30000 ) {
-					seconds++;
-				}
-			}, 1000 );
-		}
+		let scrolling = 0;
+
+		window.addEventListener(
+			'scroll',
+			() => {
+				scrolling ||= window.setTimeout( () => {
+					scrolling = 0;
+					countScroll();
+				}, 250 );
+			},
+			{ passive: true }
+		);
+
+		// Time on the page: visible tab, some input in the last 30 seconds.
+		window.setInterval( () => {
+			if ( ! document.hidden && Date.now() - lastInput < 30000 ) {
+				seconds++;
+			}
+		}, 1000 );
 
 		document.addEventListener( 'visibilitychange', () => {
 			if ( document.hidden ) {
 				send();
 			} else if ( visit ) {
-				writeCookie( visit, VISIT_SECONDS );
+				keepCookies();
 			}
 		} );
 		window.addEventListener( 'pagehide', send );

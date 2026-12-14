@@ -21,12 +21,12 @@ const ORDER_META = '_isudev_ss_counted';
 \add_action( 'woocommerce_checkout_order_created', __NAMESPACE__ . '\\do_count_order' );
 
 /**
- * People who run the shop are not counted.
+ * Bots and the accounts and addresses left out in the settings.
  *
  * @return bool
  */
-function is_staff(): bool {
-	return \current_user_can( 'edit_posts' ) || \current_user_can( 'manage_woocommerce' );
+function is_ignored(): bool {
+	return is_bot() || is_excluded( \wp_get_current_user()->roles, client_ip() );
 }
 
 /**
@@ -35,14 +35,21 @@ function is_staff(): bool {
  * @param array<int, array{0: string, 1: int, 2: string, 3: int}> $daily Rows for the daily sums.
  * @param string                                                  $kind  Visit step.
  * @param int                                                     $id    Object of the step.
+ * @param int                                                     $value Order value in hundredths.
  * @return void
  */
-function record( array $daily, string $kind, int $id = 0 ): void {
-	// phpcs:ignore WordPress.Security.ValidatedSanitizedInput.InputNotSanitized -- add_visit() only accepts 16 hex characters.
-	$visit = isset( $_COOKIE[ COOKIE ] ) ? (string) \wp_unslash( $_COOKIE[ COOKIE ] ) : '';
+function record( array $daily, string $kind, int $id = 0, int $value = 0 ): void {
+	// phpcs:disable WordPress.Security.ValidatedSanitizedInput -- Only 16 hex characters are accepted later.
+	$visit = \is_string( $_COOKIE[ COOKIE ] ?? null ) ? $_COOKIE[ COOKIE ] : '';
+	$about = [
+		'visitor' => \is_string( $_COOKIE[ VISITOR_COOKIE ] ?? null ) ? $_COOKIE[ VISITOR_COOKIE ] : '',
+		'value'   => $value,
+	];
+	// phpcs:enable
 
 	add_daily( $daily );
-	add_visit( $visit, [ [ $kind, $id, '', 0 ] ] );
+	add_visitor( visitor_key( $visit ), [ [ $kind, $id, '', 1 ] ], $about );
+	add_visit( $visit, [ [ $kind, $id, '', 0 ] ], $about );
 }
 
 /**
@@ -53,7 +60,7 @@ function record( array $daily, string $kind, int $id = 0 ): void {
  * @return void
  */
 function do_count_add( $key, $product_id ): void {
-	if ( ! is_bot() && ! is_staff() ) {
+	if ( ! is_ignored() ) {
 		record( [ [ 'add', (int) $product_id, '', 1 ] ], 'add', (int) $product_id );
 	}
 }
@@ -68,7 +75,7 @@ function do_count_add( $key, $product_id ): void {
 function do_count_remove( $key, $cart ): void {
 	$product_id = (int) ( $cart->removed_cart_contents[ $key ]['product_id'] ?? 0 );
 
-	if ( $product_id && ! is_bot() && ! is_staff() ) {
+	if ( $product_id && ! is_ignored() ) {
 		record( [ [ 'remove', $product_id, '', 1 ] ], 'remove', $product_id );
 	}
 }
@@ -80,11 +87,12 @@ function do_count_remove( $key, $cart ): void {
  * @return void
  */
 function do_count_order( \WC_Order $order ): void {
-	if ( is_staff() || $order->get_meta( ORDER_META ) ) {
+	if ( is_ignored() || $order->get_meta( ORDER_META ) ) {
 		return;
 	}
 
-	$rows = [ [ 'order', 0, '', 1 ] ];
+	$value = \max( 0, (int) \round( 100 * (float) $order->get_total() ) );
+	$rows  = [ [ 'order', 0, '', 1 ], [ 'value', 0, '', $value ] ];
 
 	foreach ( $order->get_items() as $item ) {
 		if ( $item instanceof \WC_Order_Item_Product ) {
@@ -95,5 +103,5 @@ function do_count_order( \WC_Order $order ): void {
 	$order->update_meta_data( ORDER_META, '1' );
 	$order->save_meta_data();
 
-	record( $rows, 'order' );
+	record( $rows, 'order', 0, $value );
 }

@@ -24,6 +24,7 @@ function get_page(): array {
 	$id = (int) \get_queried_object_id();
 
 	return match ( true ) {
+		\is_404()                               => [ 'lost', 0 ],
 		\is_wc_endpoint_url( 'order-received' ) => [ 'order', 0 ],
 		\is_checkout()                          => [ 'checkout', 0 ],
 		\is_cart()                              => [ 'cart', 0 ],
@@ -79,12 +80,13 @@ function get_watched(): array {
 }
 
 /**
- * Print the script. Not for staff: their pages are not served from the cache, so this does not leak to visitors.
+ * Print the script. Not for the roles left out in the settings: pages of logged-in people are not served from the cache,
+ * so this does not leak to visitors. An address left out is checked only by the collector, for the same reason.
  *
  * @return void
  */
 function do_enqueue(): void {
-	if ( ! \function_exists( 'WC' ) || is_staff() || \is_preview() || \is_404() ) {
+	if ( ! \function_exists( 'WC' ) || \array_intersect( \wp_get_current_user()->roles, get_options()['roles'] ) || \is_preview() ) {
 		return;
 	}
 
@@ -94,7 +96,12 @@ function do_enqueue(): void {
 		'url'  => \rest_url( COLLECT ),
 		'page' => $page,
 		'id'   => $id,
+		'days' => VISIT_DAYS,
 	] + get_watched();
+
+	if ( 'product' === $page && ! \wc_get_product( $id )?->is_in_stock() ) {
+		$config['gone'] = true;
+	}
 
 	if ( 'search' === $page ) {
 		$config['term'] = \get_search_query( false );
@@ -123,9 +130,10 @@ function do_add_privacy_text(): void {
 	\wp_add_privacy_policy_content(
 		'IsuDev Shop Stats',
 		'<p>' . \sprintf(
-			/* translators: 1: cookie name, 2: number of days. */
-			\esc_html__( 'We keep our own statistics of the shop, without external services. Daily totals (for example how often a product was opened) contain no data about visitors. Only with your consent to analytics we also store the cookie %1$s with a random visit number for 30 minutes after your last page, to see which steps one visit took. We do not store your name, email, IP address or order number with it, and delete visits after %2$d days.', 'isudev-shop-stats' ),
+			/* translators: 1: cookie name, 2: cookie name, 3: number of days. */
+			\esc_html__( 'We keep our own statistics of the shop, without external services. Daily totals (for example how often a product was opened) contain no data about visitors. To count each visitor once a day, we turn the IP address and the browser name into a code with a random key; the IP address itself is not stored, and the code and the key are deleted when the day ends. A browser that sends a "do not track" signal is left out of this. Only with your consent to analytics we also store two cookies: %1$s with a random visit number for 30 minutes after your last page, and %2$s with a random visitor number for %3$d days, to see which steps one visit took and whether you came back. We do not store your name, email, IP address or order number with them, and delete visits after %3$d days.', 'isudev-shop-stats' ),
 			'<code>' . COOKIE . '</code>',
+			'<code>' . VISITOR_COOKIE . '</code>',
 			VISIT_DAYS
 		) . '</p>'
 	);
