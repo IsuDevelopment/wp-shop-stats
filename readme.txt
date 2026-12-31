@@ -4,7 +4,7 @@ Tags: woocommerce, statistics, analytics, funnel, privacy
 Requires at least: 7.0
 Tested up to: 7.2
 Requires PHP: 8.2
-Stable tag: 0.3.0
+Stable tag: 0.4.0
 License: GPL-3.0-or-later
 License URI: https://www.gnu.org/licenses/gpl-3.0.html
 
@@ -15,6 +15,18 @@ First-party shop statistics for WooCommerce: drop-off, products, clicks, searche
 Anonymous daily sums for everyone; the path of a single visit and returning visitors only with consent to analytics. See README.md for details and filters.
 
 == Changelog ==
+
+= 0.4.0 =
+* Overview tab: visitors, orders and sales next to the period before, and "Worth checking": sold-out products people still open, products nobody orders, searches without results, errors, payments that fail, slow pages.
+* 7 tabs and Settings instead of 9 and Settings: pages are in Traffic, search in Products, the checkout in Path to an order.
+* A whole year as a period.
+* One number of orders everywhere, read from the orders without cancelled, failed and unpaid ones, after refunds. Before, the tabs showed two different numbers and counted failed payments as sales.
+* The product table fits the screen; the most useful columns come first.
+* Fixed: updates come only from the release ZIP. Without it in a release the site would install the bare source and stop updating.
+* Fixed: in a shop with many products counting stopped in the middle of a busy day.
+* Fixed: errors of the classic checkout were cut off and counted as one; now each field counts.
+* Fixed: the same field of the billing and the shipping address was listed twice.
+* Sources "fb" and "ig" from Meta adverts count as Facebook and Instagram.
 
 = 0.3.0 =
 * Settings: accounts (by role) and IP addresses or ranges that are not counted.

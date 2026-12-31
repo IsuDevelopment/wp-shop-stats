@@ -14,16 +14,17 @@ defined( 'ABSPATH' ) || exit;
 // phpcs:disable WordPress.DB.DirectDatabaseQuery -- Own tables, admin screen only.
 
 /**
- * Sums per kind.
+ * Sums per kind; "page" and "reach" per label too, as "page:cart" and "reach:6".
  *
  * @param string $from   First day.
  * @param string $device Device.
+ * @param string $before Day after the last one.
  * @return array<string, int>
  */
-function get_totals( string $from, string $device ): array {
+function get_totals( string $from, string $device, string $before = '9999-12-31' ): array {
 	global $wpdb;
 
-	$rows = $wpdb->get_results( $wpdb->prepare( "SELECT IF(kind = 'page', CONCAT('page:', label), kind) AS name, SUM(n) AS n FROM %i WHERE day >= %s AND device LIKE %s GROUP BY name", table( 'daily' ), $from, $device ? $device : '%' ), ARRAY_A );
+	$rows = $wpdb->get_results( $wpdb->prepare( "SELECT IF(kind IN ('page','reach'), CONCAT(kind, ':', label), kind) AS name, SUM(n) AS n FROM %i WHERE day >= %s AND day < %s AND device LIKE %s GROUP BY name", table( 'daily' ), $from, $before, $device ? $device : '%' ), ARRAY_A );
 
 	return \array_map( 'intval', \array_column( (array) $rows, 'n', 'name' ) );
 }
@@ -69,7 +70,7 @@ function get_pages( string $kind, string $from, string $device ): array {
 function get_days( string $from, string $device ): array {
 	global $wpdb;
 
-	$rows = $wpdb->get_results( $wpdb->prepare( "SELECT day, kind, SUM(n) AS n FROM %i WHERE kind IN ('visitor','entry','add','order','value') AND day >= %s AND device LIKE %s GROUP BY day, kind", table( 'daily' ), $from, $device ? $device : '%' ), ARRAY_A );
+	$rows = $wpdb->get_results( $wpdb->prepare( "SELECT day, kind, SUM(n) AS n FROM %i WHERE kind IN ('visitor','entry','add') AND day >= %s AND device LIKE %s GROUP BY day, kind", table( 'daily' ), $from, $device ? $device : '%' ), ARRAY_A );
 	$days = [];
 
 	foreach ( (array) $rows as $row ) {
@@ -173,17 +174,14 @@ function get_product_clicks( string $from, string $device, int $limit = 30 ): ar
 /**
  * Visitors that got at least as far as each step.
  *
- * @param string $from   First day.
- * @param string $device Device.
+ * @param array<string, int> $totals See get_totals().
  * @return array<int, int> Step => visitors.
  */
-function get_funnel( string $from, string $device ): array {
-	$totals = get_totals( $from, $device );
-	$reach  = get_labels( 'reach', $from, $device );
+function get_funnel( array $totals ): array {
 	$funnel = [ STEP_VISIT => $totals['visitor'] ?? 0 ];
 
 	foreach ( \range( STEP_PRODUCT, STEP_ORDER ) as $step ) {
-		$funnel[ $step ] = $reach[ $step ] ?? 0;
+		$funnel[ $step ] = $totals[ "reach:{$step}" ] ?? 0;
 	}
 
 	return $funnel;

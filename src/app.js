@@ -13,27 +13,25 @@ import { Choice, Skeleton } from './parts';
 import { config, useReport } from './report';
 import { SettingsTab } from './settings';
 import {
-	CheckoutTab,
 	ClicksTab,
 	FunnelTab,
 	OrdersTab,
-	PagesTab,
+	OverviewTab,
 	ProductsTab,
-	SearchTab,
 	TrafficTab,
 	VisitsTab,
 } from './tabs';
 
 const tabs = [
 	{
+		name: 'overview',
+		title: __( 'Overview', 'isudev-shop-stats' ),
+		Tab: OverviewTab,
+	},
+	{
 		name: 'traffic',
 		title: __( 'Traffic', 'isudev-shop-stats' ),
 		Tab: TrafficTab,
-	},
-	{
-		name: 'funnel',
-		title: __( 'Where they drop off', 'isudev-shop-stats' ),
-		Tab: FunnelTab,
 	},
 	{
 		name: 'products',
@@ -41,24 +39,14 @@ const tabs = [
 		Tab: ProductsTab,
 	},
 	{
-		name: 'pages',
-		title: __( 'Pages', 'isudev-shop-stats' ),
-		Tab: PagesTab,
+		name: 'funnel',
+		title: __( 'Path to an order', 'isudev-shop-stats' ),
+		Tab: FunnelTab,
 	},
 	{
 		name: 'clicks',
 		title: __( 'Clicks', 'isudev-shop-stats' ),
 		Tab: ClicksTab,
-	},
-	{
-		name: 'search',
-		title: __( 'Search', 'isudev-shop-stats' ),
-		Tab: SearchTab,
-	},
-	{
-		name: 'checkout',
-		title: __( 'Checkout', 'isudev-shop-stats' ),
-		Tab: CheckoutTab,
 	},
 	{
 		name: 'orders',
@@ -77,16 +65,52 @@ const tabs = [
 	},
 ].filter( Boolean );
 
-const wanted = getQueryArg( window.location.href, 'tab' );
+// Bookmarks of version 0.3, which had more tabs.
+const moved = { pages: 'traffic', search: 'products', checkout: 'funnel' };
+const asked = getQueryArg( window.location.href, 'tab' );
+const wanted = moved[ asked ] || asked;
 const firstTab = tabs.some( ( { name } ) => name === wanted )
 	? wanted
-	: 'traffic';
+	: 'overview';
+
+const periodName = ( days ) => {
+	if ( days === 1 ) {
+		return __( 'Today', 'isudev-shop-stats' );
+	}
+
+	return days === 365
+		? __( 'Year', 'isudev-shop-stats' )
+		: sprintf(
+				/* translators: %d: number of days. */
+				__( '%d days', 'isudev-shop-stats' ),
+				days
+			);
+};
 
 export default function App() {
 	const [ tab, setTab ] = useState( firstTab );
 	const [ days, setDays ] = useState( config.days );
 	const [ device, setDevice ] = useState( config.device );
+	// A hint on the overview opens another tab, and there a certain view.
+	const [ jump, setJump ] = useState( { count: 0, view: '' } );
 	const { report, error, reload } = useReport( days, device );
+
+	const select = ( name ) => {
+		setTab( name );
+		setJump( ( { count } ) => ( { count, view: '' } ) );
+	};
+	const go = ( name, view ) => {
+		setTab( name );
+		setJump( ( { count } ) => ( { count: count + 1, view } ) );
+	};
+
+	useEffect( () => {
+		if ( jump.count ) {
+			document
+				.querySelector( '.ss-tabs [role="tab"][aria-selected="true"]' )
+				?.focus();
+		}
+	}, [ jump.count ] );
 
 	// The address keeps the view: reload, bookmark, send to somebody.
 	useEffect( () => {
@@ -104,20 +128,14 @@ export default function App() {
 	return (
 		<>
 			<h1>{ __( 'Shop stats', 'isudev-shop-stats' ) }</h1>
-			<div className="ss-filters">
+			<div className="ss-filters" hidden={ tab === 'settings' }>
 				<Choice
 					label={ __( 'Period', 'isudev-shop-stats' ) }
 					value={ String( days ) }
 					onChange={ ( value ) => setDays( Number( value ) ) }
 					options={ config.periods.map( ( count ) => [
 						String( count ),
-						count === 1
-							? __( 'Today', 'isudev-shop-stats' )
-							: sprintf(
-									/* translators: %d: number of days. */
-									__( '%d days', 'isudev-shop-stats' ),
-									count
-								),
+						periodName( count ),
 					] ) }
 				/>
 				<Choice
@@ -161,10 +179,11 @@ export default function App() {
 				</Notice>
 			) }
 			<TabPanel
+				key={ jump.count }
 				className="ss-tabs"
 				tabs={ tabs }
-				initialTabName={ firstTab }
-				onSelect={ setTab }
+				initialTabName={ tab }
+				onSelect={ select }
 			>
 				{ ( { Tab } ) => (
 					<div className="ss-panel" aria-busy={ ! report && ! error }>
@@ -187,7 +206,12 @@ export default function App() {
 						) }
 						{ ! error &&
 							( report ? (
-								<Tab report={ report } />
+								<Tab
+									report={ report }
+									days={ days }
+									view={ jump.view }
+									go={ go }
+								/>
 							) : (
 								<Skeleton />
 							) ) }

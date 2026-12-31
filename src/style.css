@@ -21,6 +21,10 @@
 	margin: 16px 0 8px;
 }
 
+.ss-filters[hidden] {
+	display: none;
+}
+
 .ss-toolbar {
 	margin-bottom: 16px;
 }
@@ -92,6 +96,64 @@
 	font-weight: 600;
 	line-height: 1.3;
 	margin: 0;
+}
+
+.ss-tiles .ss-change {
+	color: var(--ss-muted);
+	display: flex;
+	flex-wrap: wrap;
+	font-size: 13px;
+	font-weight: 400;
+	gap: 0 6px;
+}
+
+.ss-change .is-up {
+	color: #007017;
+}
+
+.ss-change .is-down {
+	color: #b32d2e;
+}
+
+.ss-chart-choice {
+	margin-top: 24px;
+}
+
+.ss-hints {
+	list-style: none;
+	margin: 0;
+}
+
+.ss-hints li {
+	align-items: center;
+	border-bottom: 1px solid var(--ss-line);
+	display: flex;
+	gap: 16px;
+	justify-content: space-between;
+	margin: 0;
+	padding: 10px 0;
+}
+
+.ss-hints li:first-child {
+	padding-top: 0;
+}
+
+.ss-hints li:last-child {
+	border-bottom: 0;
+	padding-bottom: 0;
+}
+
+.ss-hints :is(strong, span) {
+	display: block;
+	overflow-wrap: anywhere;
+}
+
+.ss-hints span {
+	color: var(--ss-muted);
+}
+
+.ss-hints .components-button {
+	flex: none;
 }
 
 .ss-bars,
@@ -254,7 +316,7 @@
 
 .ss-table thead th {
 	font-weight: 600;
-	white-space: nowrap;
+	vertical-align: bottom;
 }
 
 .ss-table :is(th, td):first-child {
@@ -267,10 +329,19 @@
 	font-weight: 400;
 }
 
+.ss-table td {
+	white-space: nowrap;
+}
+
 .ss-sort.components-button {
 	font-size: 13px;
 	font-weight: 600;
+	height: auto;
+	justify-content: flex-end;
 	margin-right: -8px;
+	min-height: 24px;
+	text-align: right;
+	white-space: normal;
 }
 
 .ss-sort.is-descending::after {
@@ -396,5 +467,29 @@
 
 	.ss-visit-title {
 		grid-template-columns: 1fr 1fr;
+	}
+}
+
+/* Name, openings, additions and pieces ordered fit a phone; the rest scrolls sideways. */
+@media (max-width: 600px) {
+	.ss-table :is(th, td) {
+		padding-inline: 3px;
+	}
+
+	.ss-table :is(th, td):first-child {
+		min-width: 84px;
+	}
+
+	.ss-table td small {
+		display: block;
+		margin: 0;
+	}
+
+	.ss-table thead :is(th, .ss-sort.components-button) {
+		font-size: 12px;
+	}
+
+	.ss-product :is(img, i) {
+		display: none;
 	}
 }

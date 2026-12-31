@@ -146,6 +146,28 @@ function label_name( string $label ): string {
 }
 
 /**
+ * Name of a source: proper names as their owners write them, everything else (a host, an utm_source) as it is.
+ *
+ * @param string $source Stored source.
+ * @return string
+ */
+function source_name( string $source ): string {
+	return [
+		''             => \__( 'Unknown', 'isudev-shop-stats' ),
+		'google'       => 'Google',
+		'google-ads'   => 'Google Ads',
+		'facebook'     => 'Facebook',
+		'instagram'    => 'Instagram',
+		'bing.com'     => 'Bing',
+		'duckduckgo.com' => 'DuckDuckGo',
+		'tiktok.com'   => 'TikTok',
+		'pinterest.com' => 'Pinterest',
+		'youtube.com'  => 'YouTube',
+		'chatgpt.com'  => 'ChatGPT',
+	][ $source ] ?? label_name( $source );
+}
+
+/**
  * One event as a sentence.
  *
  * @param array<string, string> $event Row.
