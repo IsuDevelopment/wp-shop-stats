@@ -473,11 +473,11 @@
 /* Name, openings, additions and pieces ordered fit a phone; the rest scrolls sideways. */
 @media (max-width: 600px) {
 	.ss-table :is(th, td) {
-		padding-inline: 5px;
+		padding-inline: 3px;
 	}
 
 	.ss-table :is(th, td):first-child {
-		min-width: 100px;
+		min-width: 84px;
 	}
 
 	.ss-table td small {
