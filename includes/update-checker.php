@@ -33,10 +33,15 @@ function register_update_checker(): void {
 
 	require_once $autoload;
 
-	$api = \YahnisElsts\PluginUpdateChecker\v5\PucFactory::buildUpdateChecker( REPOSITORY, FILE, 'isudev-shop-stats' )->getVcsApi();
+	$checker = \YahnisElsts\PluginUpdateChecker\v5\PucFactory::buildUpdateChecker( REPOSITORY, FILE, 'isudev-shop-stats' );
+	$api     = $checker->getVcsApi();
+
+	// Only a release with our ZIP. Without one the library falls back to a tag or the branch: GitHub's source archive,
+	// which has no vendor/, so the shop would never hear of an update again.
+	$checker->addFilter( 'vcs_update_detection_strategies', static fn( $strategies ) => \array_intersect_key( $strategies, [ 'latest_release' => true ] ) );
 
 	if ( \method_exists( $api, 'enableReleaseAssets' ) ) {
-		$api->enableReleaseAssets();
+		$api->enableReleaseAssets( '/isudev-shop-stats-[\d.]+\.zip$/', $api::REQUIRE_RELEASE_ASSETS );
 	}
 }
 register_update_checker();

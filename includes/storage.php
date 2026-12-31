@@ -23,7 +23,7 @@ const COOKIE           = 'isudev_ss_visit';
 const VISITOR_COOKIE   = 'isudev_ss_visitor';
 const SETTINGS         = 'isudev_shop_stats_settings';
 const SALT             = 'isudev_shop_stats_salt_';
-const MAX_DAILY_ROWS   = 20000;
+const MAX_DAILY_ROWS   = 60000;
 const MAX_VISIT_EVENTS = 500;
 
 // Funnel steps; a visit stores the furthest one.
@@ -176,13 +176,23 @@ function add_daily( array $rows, string $device = '' ): void {
 	$table = table( 'daily' );
 	$day   = now()->format( 'Y-m-d' );
 
-	// The collector is public: a script sending made-up labels must not fill the database.
+	$device = $device ? $device : device();
+
+	// The collector is public: a script sending made-up labels must not fill the database. On a full day known rows
+	// still grow and orders still count; only new names are left out.
 	// phpcs:ignore WordPress.DB.DirectDatabaseQuery -- Own table.
 	if ( (int) $wpdb->get_var( $wpdb->prepare( 'SELECT COUNT(*) FROM %i WHERE day = %s', $table, $day ) ) > MAX_DAILY_ROWS ) {
-		return;
+		$rows = \array_filter(
+			$rows,
+			// phpcs:ignore WordPress.DB.DirectDatabaseQuery -- Own table.
+			static fn( $row ) => \in_array( $row[0], [ 'order', 'value', 'sold', 'visitor', 'reach' ], true ) || $wpdb->get_var( $wpdb->prepare( 'SELECT 1 FROM %i WHERE day = %s AND kind = %s AND device = %s AND object_id = %d AND label = %s', $table, $day, $row[0], $device, $row[1], $row[2] ) )
+		);
+
+		if ( ! $rows ) {
+			return;
+		}
 	}
 
-	$device = $device ? $device : device();
 	$values = [];
 
 	foreach ( $rows as $row ) {

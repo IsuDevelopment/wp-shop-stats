@@ -11,8 +11,8 @@ msgstr ""
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Language: pl_PL\n"
 "Plural-Forms: nplurals=3; plural=(n==1 ? 0 : n%10>=2 && n%10<=4 && (n%100<10 || n%100>=20) ? 1 : 2);\n"
-"X-Generator: WP-CLI 2.11.0\n"
 "X-Domain: isudev-shop-stats\n"
+"X-Generator: WP-CLI 2.11.0\n"
 
 #. Plugin Name of the plugin
 #: isudev-shop-stats.php
@@ -41,6 +41,7 @@ msgstr "https://isudev.com"
 
 #. translators: %d: product or page ID.
 #: includes/names.php:24
+#, php-format
 msgid "Deleted: %d"
 msgstr "Usunięte: %d"
 
@@ -57,8 +58,8 @@ msgid "Search results"
 msgstr "Wyniki wyszukiwania"
 
 #: includes/names.php:38
-#: src/tabs.js:633
-#: src/tabs.js:738
+#: src/tabs.js:831
+#: src/tabs.js:974
 msgid "Product"
 msgstr "Produkt"
 
@@ -67,7 +68,6 @@ msgid "Cart"
 msgstr "Koszyk"
 
 #: includes/names.php:40
-#: src/app.js:60
 msgid "Checkout"
 msgstr "Kasa"
 
@@ -84,7 +84,7 @@ msgid "Article"
 msgstr "Artykuł"
 
 #: includes/names.php:44
-#: src/tabs.js:373
+#: src/tabs.js:429
 msgid "Page"
 msgstr "Strona"
 
@@ -101,11 +101,10 @@ msgid "Opened a product"
 msgstr "Otwarcie produktu"
 
 #: includes/names.php:83
-#: src/tabs.js:99
-#: src/tabs.js:122
-#: src/tabs.js:304
-#: src/tabs.js:566
-#: src/tabs.js:844
+#: src/tabs.js:105
+#: src/tabs.js:124
+#: src/tabs.js:755
+#: src/tabs.js:1016
 msgid "Added to cart"
 msgstr "Dodanie do koszyka"
 
@@ -118,7 +117,7 @@ msgid "Opened the checkout"
 msgstr "Otwarcie kasy"
 
 #: includes/names.php:86
-#: includes/names.php:176
+#: includes/names.php:198
 msgid "Placed an order"
 msgstr "Złożenie zamówienia"
 
@@ -195,55 +194,62 @@ msgid "Phone number"
 msgstr "Telefon kontaktowy"
 
 #. translators: %s: product name.
-#: includes/names.php:161
+#: includes/names.php:183
+#, php-format
 msgid "Clicked in a list: %s"
 msgstr "Kliknięty na liście: %s"
 
 #. translators: %s: product name.
-#: includes/names.php:163
+#: includes/names.php:185
+#, php-format
 msgid "Added to cart: %s"
 msgstr "Dodano do koszyka: %s"
 
 #. translators: %s: product name.
-#: includes/names.php:165
+#: includes/names.php:187
+#, php-format
 msgid "Removed from cart: %s"
 msgstr "Usunięto z koszyka: %s"
 
 #. translators: %s: name of the clicked element.
-#: includes/names.php:167
+#: includes/names.php:189
+#, php-format
 msgid "Click: %s"
 msgstr "Kliknięcie: %s"
 
 #. translators: %s: search term.
-#: includes/names.php:169
+#: includes/names.php:191
+#, php-format
 msgid "Searched: %s"
 msgstr "Szukano: %s"
 
 #. translators: %s: search term.
-#: includes/names.php:171
+#: includes/names.php:193
+#, php-format
 msgid "Searched without results: %s"
 msgstr "Szukano bez wyniku: %s"
 
 #. translators: %s: checkout field.
-#: includes/names.php:173
+#: includes/names.php:195
+#, php-format
 msgid "Checkout field: %s"
 msgstr "Pole w kasie: %s"
 
 #. translators: %s: error message or field.
-#: includes/names.php:175
+#: includes/names.php:197
+#, php-format
 msgid "Error: %s"
 msgstr "Błąd: %s"
 
 #: includes/names.php:114
-#: includes/rest.php:195
-#: includes/rest.php:340
-#: src/parts.js:47
+#: includes/names.php:156
+#: src/parts.js:48
 msgid "Unknown"
 msgstr "Nieznane"
 
 #: includes/screen.php:26
 #: includes/screen.php:90
-#: src/app.js:106
+#: src/app.js:130
 msgid "Shop stats"
 msgstr "Statystyki sklepu"
 
@@ -251,281 +257,228 @@ msgstr "Statystyki sklepu"
 msgid "This screen needs JavaScript."
 msgstr "Ten ekran wymaga JavaScriptu."
 
-#: src/app.js:35
-msgid "Where they drop off"
-msgstr "Gdzie odpadają"
-
-#: src/app.js:40
-#: src/tabs.js:598
+#: src/app.js:38
+#: src/tabs.js:795
 msgid "Products"
 msgstr "Produkty"
 
-#: src/app.js:50
+#: src/app.js:48
 msgid "Clicks"
 msgstr "Kliknięcia"
 
-#: src/app.js:55
-msgid "Search"
-msgstr "Wyszukiwarka"
-
-#: src/app.js:70
-#: src/tabs.js:841
+#: src/app.js:58
+#: src/tabs.js:1013
 msgid "Visits"
 msgstr "Wizyty"
 
-#: src/app.js:109
+#: src/app.js:133
 msgid "Period"
 msgstr "Okres"
 
-#: src/app.js:115
+#: src/app.js:78
 msgid "Today"
 msgstr "Dziś"
 
 #. translators: %d: number of days.
-#: src/app.js:118
+#: src/app.js:85
+#, js-format
 msgid "%d days"
 msgstr "%d dni"
 
-#: src/app.js:124
+#: src/app.js:142
 msgid "Device"
 msgstr "Urządzenie"
 
-#: src/app.js:130
+#: src/app.js:148
 msgid "All devices"
 msgstr "Wszystkie urządzenia"
 
-#: src/app.js:131
-#: src/tabs.js:967
+#: src/app.js:149
+#: src/tabs.js:1130
 msgid "Phone"
 msgstr "Telefon"
 
-#: src/app.js:132
-#: src/tabs.js:968
+#: src/app.js:150
+#: src/tabs.js:1131
 msgid "Computer"
 msgstr "Komputer"
 
-#: src/app.js:142
+#: src/app.js:160
 msgid "Refresh"
 msgstr "Odśwież"
 
 #. translators: %s: date.
-#: src/app.js:148
+#: src/app.js:166
+#, js-format
 msgid "Counting since %s."
 msgstr "Liczone od: %s."
 
-#: src/app.js:156
+#: src/app.js:174
 msgid "Nothing counted yet. Open the shop in a private window, leave the page and come back here. If nothing shows up, the server may block this address:"
 msgstr "Nic jeszcze nie policzono. Otwórz sklep w prywatnym oknie, wyjdź ze strony i wróć tutaj. Jeśli nic się nie pojawi, serwer może blokować ten adres:"
 
-#: src/app.js:177
+#: src/app.js:196
 msgid "Try again"
 msgstr "Spróbuj ponownie"
 
-#: src/parts.js:88
+#: src/parts.js:197
 msgid "No data in this period yet."
 msgstr "Brak danych w tym okresie."
 
 #. translators: 1: number of visits, 2: percentage.
-#: src/tabs.js:62
+#: src/tabs.js:68
+#, js-format
 msgid "%1$s left here (%2$s)"
 msgstr "Tu odpadło: %1$s (%2$s)"
 
-#: src/tabs.js:296
-msgid "Entries to the shop"
-msgstr "Wejścia do sklepu"
-
-#: src/tabs.js:300
-msgid "Product views"
-msgstr "Otwarcia produktów"
-
-#: src/tabs.js:308
-msgid "Checkout views"
-msgstr "Otwarcia kasy"
-
-#: src/tabs.js:312
-msgid "Orders placed"
-msgstr "Złożone zamówienia"
-
-#: src/tabs.js:287
-msgid "All visitors"
-msgstr "Wszyscy odwiedzający"
-
-#: src/tabs.js:288
-msgid "How often each thing happened. Anonymous totals, also without consent."
-msgstr "Ile razy coś się wydarzyło. Anonimowe sumy, także bez zgody na cookies."
-
-#: src/tabs.js:323
+#: src/app.js:43
+#: src/tabs.js:549
 msgid "Path to an order"
 msgstr "Droga do zamówienia"
 
-#: src/tabs.js:329
+#: src/tabs.js:605
 msgid "Last page before leaving"
 msgstr "Ostatnia strona przed wyjściem"
 
-#: src/tabs.js:191
-msgid "Which source buys"
-msgstr "Które źródło kupuje"
-
-#: src/tabs.js:876
+#: src/tabs.js:1048
 msgid "Consent only."
 msgstr "Tylko wizyty ze zgodą."
 
-#: src/tabs.js:198
+#: src/tabs.js:382
 msgid "Source"
 msgstr "Źródło"
 
-#: src/tabs.js:104
-#: src/tabs.js:849
+#: src/tabs.js:110
+#: src/tabs.js:1021
 msgid "Ordered"
 msgstr "Zamówienia"
 
-#: src/tabs.js:541
+#: src/tabs.js:760
 msgid "Seen in lists"
 msgstr "Widziany na listach"
 
-#: src/tabs.js:546
+#: src/tabs.js:763
 msgid "Clicked in lists"
 msgstr "Kliknięty na listach"
 
-#: src/tabs.js:551
+#: src/tabs.js:752
 msgid "Opened"
 msgstr "Otwarcia"
 
-#: src/tabs.js:346
-#: src/tabs.js:561
+#: src/tabs.js:317
+#: src/tabs.js:768
 msgid "Average time"
 msgstr "Średni czas"
 
-#: src/tabs.js:571
+#: src/tabs.js:758
 msgid "Pieces ordered"
 msgstr "Zamówione sztuki"
 
-#: src/tabs.js:599
-msgid "All visitors. The small percentage is clicks per card seen and additions per opening; a product can also be added from a list."
-msgstr "Wszyscy odwiedzający. Mały procent to kliknięcia na widzianą kartę oraz dodania na otwarcie; produkt można też dodać prosto z listy."
-
-#: src/tabs.js:606
-#: src/tabs.js:607
+#: src/tabs.js:803
+#: src/tabs.js:804
 msgid "Find a product"
 msgstr "Szukaj produktu"
 
-#: src/tabs.js:613
+#: src/tabs.js:810
 msgid "Which products"
 msgstr "Które produkty"
 
-#: src/tabs.js:617
-#: src/tabs.js:941
+#: src/tabs.js:814
+#: src/tabs.js:1104
 msgid "All"
 msgstr "Wszystkie"
 
-#: src/tabs.js:620
-msgid "Opened 5 times or more, no orders"
-msgstr "Min. 5 otwarć i zero zamówień"
-
 #. translators: 1: number of products shown, 2: number of all products.
-#: src/tabs.js:663
+#: src/tabs.js:861
+#, js-format
 msgid "Show more (%1$s of %2$s)"
 msgstr "Pokaż więcej (%1$s z %2$s)"
 
-#: src/tabs.js:682
+#: src/tabs.js:950
 msgid "What they click"
 msgstr "Co klikają"
 
-#: src/tabs.js:683
+#: src/tabs.js:951
 msgid "Counted once per page view."
 msgstr "Liczone raz na odsłonę strony."
 
-#: src/tabs.js:691
+#: src/tabs.js:900
 msgid "Where product cards work"
 msgstr "Gdzie działają karty produktów"
 
-#: src/tabs.js:695
+#: src/tabs.js:904
 msgid "Seen = at least half of the card on the screen for a second."
 msgstr "Widziana = co najmniej połowa karty na ekranie przez sekundę."
 
-#: src/tabs.js:705
+#: src/tabs.js:914
 msgid "Place"
 msgstr "Miejsce"
 
-#: src/tabs.js:710
+#: src/tabs.js:919
 msgid "Seen"
 msgstr "Widziane"
 
-#: src/tabs.js:715
+#: src/tabs.js:924
 msgid "Clicked"
 msgstr "Kliknięte"
 
-#: src/tabs.js:732
+#: src/tabs.js:968
 msgid "Clicks on product pages"
 msgstr "Kliknięcia na stronach produktów"
 
-#: src/tabs.js:744
+#: src/tabs.js:980
 msgid "Click"
 msgstr "Kliknięcie"
 
-#: src/tabs.js:749
+#: src/tabs.js:985
 msgid "Times"
 msgstr "Ile razy"
 
-#: src/tabs.js:763
-msgid "Searched without results"
-msgstr "Szukane bez wyniku"
-
-#: src/tabs.js:764
+#: src/tabs.js:886
 msgid "What people wanted and did not find."
 msgstr "Czego ludzie chcieli i nie znaleźli."
 
-#: src/tabs.js:771
-msgid "Searched with results"
-msgstr "Szukane z wynikami"
-
-#: src/tabs.js:783
-msgid "Last field before leaving"
-msgstr "Ostatnie pole przed wyjściem"
-
-#: src/tabs.js:787
+#: src/tabs.js:587
 msgid "Visits that opened the checkout, filled something in and did not order; consent only."
 msgstr "Wizyty, które otworzyły kasę, coś wpisały i nie zamówiły; tylko ze zgodą."
 
-#: src/tabs.js:801
+#: src/tabs.js:556
 msgid "Errors shown"
 msgstr "Pokazane błędy"
 
-#: src/tabs.js:802
+#: src/tabs.js:557
 msgid "A field name means that field was empty or wrong. All pages, all visitors."
 msgstr "Nazwa pola oznacza, że było puste lub błędne. Wszystkie strony i wszyscy odwiedzający."
 
-#: src/tabs.js:811
-msgid "Fields used"
-msgstr "Używane pola"
-
-#: src/tabs.js:812
+#: src/tabs.js:570
 msgid "Share of all checkout views in which the field was used."
 msgstr "Odsetek otwarć kasy, w których użyto pola."
 
-#: src/tabs.js:924
+#: src/tabs.js:1087
 msgid "Latest visits"
 msgstr "Ostatnie wizyty"
 
 #. translators: 1: number of visits, 2: number of days.
-#: src/tabs.js:927
+#: src/tabs.js:1090
+#, js-format
 msgid "Last %1$d visits with consent to analytics, without names or contact details. Deleted after %2$d days. Open a visit to see its steps."
 msgstr "Do %1$d ostatnich wizyt ze zgodą na analitykę, bez nazwisk i danych kontaktowych. Usuwane po %2$d dniach. Otwórz wizytę, żeby zobaczyć jej kroki."
 
-#: src/tabs.js:937
+#: src/tabs.js:1100
 msgid "Which visits"
 msgstr "Które wizyty"
 
-#: src/tabs.js:944
+#: src/tabs.js:1107
 msgid "Added to cart, no order"
 msgstr "Z koszykiem, bez zamówienia"
 
-#: src/tabs.js:951
+#: src/tabs.js:1114
 msgid "With an order"
 msgstr "Z zamówieniem"
 
 #. translators: %s: number of pages.
-#: src/tabs.js:977
+#: src/tabs.js:1140
+#, js-format
 msgid "%s page"
 msgid_plural "%s pages"
 msgstr[0] "%s strona"
@@ -534,6 +487,7 @@ msgstr[2] "%s stron"
 
 #. translators: 1: cookie name, 2: cookie name, 3: number of days.
 #: includes/frontend.php:134
+#, php-format
 msgid "We keep our own statistics of the shop, without external services. Daily totals (for example how often a product was opened) contain no data about visitors. To count each visitor once a day, we turn the IP address and the browser name into a code with a random key; the IP address itself is not stored, and the code and the key are deleted when the day ends. A browser that sends a \"do not track\" signal is left out of this. Only with your consent to analytics we also store two cookies: %1$s with a random visit number for 30 minutes after your last page, and %2$s with a random visitor number for %3$d days, to see which steps one visit took and whether you came back. We do not store your name, email, IP address or order number with them, and delete visits after %3$d days."
 msgstr "Prowadzimy własne statystyki sklepu, bez zewnętrznych usług. Dzienne sumy (na przykład ile razy otwarto produkt) nie zawierają danych o odwiedzających. Żeby policzyć każdego odwiedzającego raz dziennie, z adresu IP i nazwy przeglądarki tworzymy kod z losowym kluczem; samego adresu IP nie zapisujemy, a kod i klucz kasujemy po zakończeniu dnia. Nie robimy tego, gdy przeglądarka wysyła sygnał „nie śledź”. Tylko za Twoją zgodą na analitykę zapisujemy też dwa pliki cookie: %1$s z losowym numerem wizyty na 30 minut od ostatniej strony i %2$s z losowym numerem odwiedzającego na %3$d dni, żeby widzieć, jakie kroki miała jedna wizyta i czy wracasz. Nie zapisujemy przy nich imienia, adresu e-mail, adresu IP ani numeru zamówienia, a wizyty kasujemy po %3$d dniach."
 
@@ -553,53 +507,56 @@ msgstr "Nagłówek"
 msgid "Footer"
 msgstr "Stopka"
 
-#: includes/orders.php:75
+#: includes/orders.php:186
 msgid "With an account"
 msgstr "Z kontem"
 
-#: includes/orders.php:75
+#: includes/orders.php:186
 msgid "As a guest"
 msgstr "Jako gość"
 
-#: includes/orders.php:85
+#: includes/orders.php:195
 msgid "None"
 msgstr "Brak"
 
 #. translators: %s: what was typed.
 #: includes/rest.php:93
+#, php-format
 msgid "This is not an IP address or range: %s"
 msgstr "To nie jest adres IP ani zakres: %s"
 
-#: includes/rest.php:325
+#: includes/rest.php:337
 msgid "First visit"
 msgstr "Pierwsza wizyta"
 
-#: includes/rest.php:325
+#: includes/rest.php:337
 msgid "Came back"
 msgstr "Wrócili"
 
 #. translators: %s: which visit in a row, "2" or "5+".
-#: includes/rest.php:332
+#: includes/rest.php:344
+#, php-format
 msgid "On visit %s"
 msgstr "Przy wizycie nr %s"
 
-#: src/app.js:30
+#: src/app.js:33
 msgid "Traffic"
 msgstr "Ruch"
 
-#: src/app.js:45
+#: src/tabs.js:413
 msgid "Pages"
 msgstr "Strony"
 
-#: src/app.js:65
-#: src/tabs.js:123
-#: src/tabs.js:415
-#: src/tabs.js:439
-#: src/tabs.js:461
+#: src/app.js:53
+#: src/tabs.js:125
+#: src/tabs.js:181
+#: src/tabs.js:630
+#: src/tabs.js:655
+#: src/tabs.js:677
 msgid "Orders"
 msgstr "Zamówienia"
 
-#: src/app.js:75
+#: src/app.js:63
 msgid "Settings"
 msgstr "Ustawienia"
 
@@ -629,6 +586,7 @@ msgstr "Jeden w wierszu; działa też bez logowania. Można podać zakres: 203.0
 
 #. translators: %s: IP address.
 #: src/settings.js:122
+#, js-format
 msgid "Add my address: %s"
 msgstr "Dodaj mój adres: %s"
 
@@ -648,268 +606,492 @@ msgstr "Z adresu IP i nazwy przeglądarki powstaje kod z losowym kluczem. Adres 
 msgid "Save"
 msgstr "Zapisz"
 
-#: src/tabs.js:82
+#: src/tabs.js:88
 msgid "Each visitor counts once a day, without cookies."
 msgstr "Każdy odwiedzający liczy się raz dziennie, bez cookie."
 
-#: src/tabs.js:86
+#: src/tabs.js:92
 msgid "Only visits with consent to analytics: counting without cookies is switched off in the settings."
 msgstr "Tylko wizyty ze zgodą na analitykę: liczenie bez cookie jest wyłączone w ustawieniach."
 
-#: src/tabs.js:96
-#: src/tabs.js:120
-#: src/tabs.js:136
-#: src/tabs.js:142
+#: src/tabs.js:102
+#: src/tabs.js:123
+#: src/tabs.js:168
+#: src/tabs.js:335
+#: src/tabs.js:341
 msgid "Visitors"
 msgstr "Odwiedzający"
 
-#: src/tabs.js:109
-#: src/tabs.js:124
-#: src/tabs.js:316
-#: src/tabs.js:469
-#: src/tabs.js:854
+#: src/tabs.js:115
+#: src/tabs.js:1026
 msgid "Value of orders"
 msgstr "Wartość zamówień"
 
-#: src/tabs.js:121
-msgid "Entries"
-msgstr "Wejścia"
-
-#: src/tabs.js:128
+#: src/tabs.js:494
 msgid "Browser"
 msgstr "Przeglądarka"
 
-#: src/tabs.js:129
+#: src/tabs.js:495
 msgid "System"
 msgstr "System"
 
-#: src/tabs.js:130
+#: src/tabs.js:496
 msgid "Screen width"
 msgstr "Szerokość ekranu"
 
-#: src/tabs.js:146
+#: src/tabs.js:347
 msgid "Page views"
 msgstr "Odsłony stron"
 
-#: src/tabs.js:150
+#: src/tabs.js:353
 msgid "Left after one page"
 msgstr "Wyszli po jednej stronie"
 
-#: src/tabs.js:157
+#: src/tabs.js:174
 msgid "Visitors who ordered"
 msgstr "Odwiedzający, którzy zamówili"
 
-#: src/tabs.js:164
+#: src/tabs.js:362
 msgid "Average time on a page"
 msgstr "Średni czas na stronie"
 
-#: src/tabs.js:172
-msgid "Day by day"
-msgstr "Dzień po dniu"
-
-#: src/tabs.js:175
+#: src/tabs.js:204
 msgid "What to show"
 msgstr "Co pokazać"
 
-#: src/tabs.js:192
-msgid "The first source of the visitor that day."
-msgstr "Pierwsze źródło odwiedzającego danego dnia."
-
-#: src/tabs.js:203
+#: src/tabs.js:389
 msgid "Campaigns"
 msgstr "Kampanie"
 
-#: src/tabs.js:204
+#: src/tabs.js:390
 msgid "Links with utm_campaign in the address: newsletters, adverts, posts."
 msgstr "Linki z utm_campaign w adresie: newslettery, reklamy, posty."
 
-#: src/tabs.js:210
+#: src/tabs.js:396
 msgid "Campaign"
 msgstr "Kampania"
 
-#: src/tabs.js:215
+#: src/tabs.js:403
 msgid "First page"
 msgstr "Pierwsza strona"
 
-#: src/tabs.js:219
+#: src/tabs.js:473
 msgid "Time of day"
 msgstr "Pora dnia"
 
-#: src/tabs.js:220
+#: src/tabs.js:474
 msgid "Entries by hour, in the time zone of the shop."
 msgstr "Wejścia według godzin, w strefie czasowej sklepu."
 
-#: src/tabs.js:226
+#: src/tabs.js:480
 msgid "Entries by hour"
 msgstr "Wejścia według godzin"
 
-#: src/tabs.js:244
+#: src/tabs.js:497
 msgid "Language"
 msgstr "Język"
 
-#: src/tabs.js:266
+#: src/tabs.js:528
 msgid "A visitor who skipped a step and got further counts in the earlier steps too."
 msgstr "Kto pominął krok i doszedł dalej, liczy się też we wcześniejszych krokach."
 
 #. translators: %s: number of visitors.
-#: src/tabs.js:276
+#: src/tabs.js:538
+#, js-format
 msgid "So far %s visitors: too few to trust the percentages."
 msgstr "Na razie odwiedzających: %s. To za mało, żeby ufać procentom."
 
-#: src/tabs.js:330
+#: src/tabs.js:606
 msgid "Visitors without an order."
 msgstr "Odwiedzający bez zamówienia."
 
-#: src/tabs.js:343
+#: src/tabs.js:314
 msgid "Views"
 msgstr "Odsłony"
 
-#: src/tabs.js:351
+#: src/tabs.js:322
 msgid "Got to the middle"
 msgstr "Doszli do połowy"
 
-#: src/tabs.js:356
+#: src/tabs.js:327
 msgid "Got to the end"
 msgstr "Doszli do końca"
 
-#: src/tabs.js:364
-msgid "How pages are read"
-msgstr "Jak czytane są strony"
-
-#: src/tabs.js:365
+#: src/tabs.js:419
 msgid "Fast = the largest picture or text showed up within 2.5 seconds, Google’s limit for a good result. Not every browser measures it."
 msgstr "Szybko = największe zdjęcie lub tekst pokazały się w 2,5 sekundy, czyli w granicy dobrego wyniku według Google. Nie każda przeglądarka to mierzy."
 
-#: src/tabs.js:377
+#: src/tabs.js:435
 msgid "Fast"
 msgstr "Szybko"
 
-#: src/tabs.js:383
+#: src/tabs.js:445
 msgid "Articles and pages"
 msgstr "Artykuły i strony"
 
-#: src/tabs.js:387
+#: src/tabs.js:452
 msgid "Title"
 msgstr "Tytuł"
 
-#: src/tabs.js:393
-msgid "Addresses not found"
-msgstr "Nieznalezione adresy"
-
-#: src/tabs.js:394
+#: src/tabs.js:463
 msgid "Visitors got an error page here. Redirect the ones that repeat."
 msgstr "Tu odwiedzający zobaczyli stronę błędu. Przekieruj te, które się powtarzają."
 
-#: src/tabs.js:422
-#: src/tabs.js:465
-msgid "Paid or accepted"
-msgstr "Opłacone lub przyjęte"
-
-#: src/tabs.js:429
-#: src/tabs.js:473
+#: src/tabs.js:193
+#: src/tabs.js:644
+#: src/tabs.js:684
 msgid "Average order"
 msgstr "Średnie zamówienie"
 
-#: src/tabs.js:441
-msgid "Read from the orders themselves, also from before this plugin. Orders typed in by staff and the accounts and addresses left out in the settings are not here."
-msgstr "Odczytane z samych zamówień, także sprzed instalacji tej wtyczki. Bez zamówień wpisanych przez obsługę oraz kont i adresów wykluczonych w ustawieniach."
-
-#. translators: %s: number of orders.
-#: src/tabs.js:449
-msgid "Only the latest %s orders."
-msgstr "Tylko najnowsze zamówienia: %s."
-
-#: src/tabs.js:477
+#: src/tabs.js:690
 msgid "Pieces per order"
 msgstr "Sztuk w zamówieniu"
 
-#: src/tabs.js:489
+#: src/tabs.js:699
 msgid "Shipping methods"
 msgstr "Metody wysyłki"
 
-#: src/tabs.js:490
-#: src/tabs.js:499
+#: src/tabs.js:700
+#: src/tabs.js:709
 msgid "Method"
 msgstr "Metoda"
 
-#: src/tabs.js:493
+#: src/tabs.js:703
 msgid "Payment methods"
 msgstr "Metody płatności"
 
-#: src/tabs.js:494
-msgid "A low share of paid orders points at a payment that fails or that people give up."
-msgstr "Mały udział opłaconych zamówień wskazuje na płatność, która zawodzi albo którą ludzie porzucają."
-
-#: src/tabs.js:502
+#: src/tabs.js:712
 msgid "Coupons"
 msgstr "Kupony"
 
-#: src/tabs.js:503
+#: src/tabs.js:713
 msgid "Code"
 msgstr "Kod"
 
-#: src/tabs.js:505
+#: src/tabs.js:715
 msgid "Account or guest"
 msgstr "Konto czy gość"
 
-#: src/tabs.js:506
+#: src/tabs.js:716
 msgid "Order"
 msgstr "Zamówienie"
 
-#: src/tabs.js:509
+#: src/tabs.js:719
 msgid "Cities"
 msgstr "Miejscowości"
 
-#: src/tabs.js:510
+#: src/tabs.js:720
 msgid "City"
 msgstr "Miejscowość"
 
-#: src/tabs.js:556
+#: src/tabs.js:759
+#: src/tabs.js:821
 msgid "Opened when sold out"
 msgstr "Otwarte, gdy wyprzedane"
 
-#: src/tabs.js:724
+#: src/tabs.js:960
 msgid "Other links and buttons"
 msgstr "Pozostałe linki i przyciski"
 
-#: src/tabs.js:725
+#: src/tabs.js:961
 msgid "Everything else that can be clicked, except on account and checkout pages."
 msgstr "Wszystko inne, co można kliknąć, oprócz stron konta i kasy."
 
-#: src/tabs.js:827
+#: src/tabs.js:999
 msgid "New and returning"
 msgstr "Nowi i powracający"
 
 #. translators: %d: number of days.
-#: src/tabs.js:830
+#: src/tabs.js:1002
+#, js-format
 msgid "Consent only. Came back = the same browser was here earlier in the last %d days."
 msgstr "Tylko ze zgodą. Wrócili = ta sama przeglądarka była tu wcześniej w ciągu ostatnich %d dni."
 
-#: src/tabs.js:840
+#: src/tabs.js:1012
 msgid "Visit"
 msgstr "Wizyta"
 
-#: src/tabs.js:862
+#: src/tabs.js:1034
 msgid "How many visits an order takes"
 msgstr "Po ilu wizytach zamawiają"
 
 #. translators: %s: number of days.
-#: src/tabs.js:870
+#: src/tabs.js:1042
+#, js-format
 msgid "Consent only. On average %s days from the first visit."
 msgstr "Tylko ze zgodą. Średnio dni od pierwszej wizyty: %s."
 
-#: src/tabs.js:882
+#: src/tabs.js:1054
 msgid "What first brought the buyers"
 msgstr "Co najpierw przyprowadziło kupujących"
 
-#: src/tabs.js:886
+#: src/tabs.js:1058
 msgid "Source of the first visit of those who ordered; consent only."
 msgstr "Źródło pierwszej wizyty osób, które zamówiły; tylko ze zgodą."
 
-#: src/tabs.js:895
+#: src/tabs.js:933
 msgid "Viewed together"
 msgstr "Oglądane razem"
 
-#: src/tabs.js:896
+#: src/tabs.js:934
 msgid "Products opened in the same visit, at least twice; consent only. Good candidates for upsells."
 msgstr "Produkty otwarte w tej samej wizycie co najmniej dwa razy; tylko ze zgodą. Dobrzy kandydaci do sprzedaży dodatkowej."
+
+#: src/app.js:28
+#: src/tabs.js:161
+msgid "Overview"
+msgstr "Podsumowanie"
+
+#: src/app.js:82
+msgid "Year"
+msgstr "Rok"
+
+#. translators: %s: payment method.
+#: src/hints.js:38
+#, js-format
+msgid "Orders not paid: %s"
+msgstr "Nieopłacone zamówienia: %s"
+
+#. translators: 1: number of orders, 2: number of all orders.
+#: src/hints.js:43
+#, js-format
+msgid "%1$s of %2$s orders with this payment were cancelled, failed or still wait for the money."
+msgstr "Zamówienia z tą płatnością: %2$s, z tego anulowane, nieudane lub bez wpłaty: %1$s."
+
+#: src/hints.js:64
+msgid "Phones buy much less often"
+msgstr "Na telefonach kupują dużo rzadziej"
+
+#. translators: 1: percentage on phones, 2: percentage on computers.
+#: src/hints.js:67
+#, js-format
+msgid "%1$s of visitors order on a phone, %2$s on a computer. Go through the shop on a phone up to the payment."
+msgstr "Na telefonie zamawia %1$s odwiedzających, na komputerze %2$s. Przejdź sklep na telefonie aż do płatności."
+
+#. translators: %s: checkout field or message.
+#: src/hints.js:85
+#, js-format
+msgid "Most frequent error: %s"
+msgstr "Najczęstszy błąd: %s"
+
+#. translators: %s: number of times.
+#: src/hints.js:90
+#, js-format
+msgid "Shown %s time."
+msgid_plural "Shown %s times."
+msgstr[0] "Pokazał się %s raz."
+msgstr[1] "Pokazał się %s razy."
+msgstr[2] "Pokazał się %s razy."
+
+#. translators: %s: product.
+#: src/hints.js:111
+#, js-format
+msgid "Sold out, still looked at: %s"
+msgstr "Wyprzedany, a wciąż oglądany: %s"
+
+#. translators: 1: number of times, 2: number of products.
+#: src/hints.js:116
+#, js-format
+msgid "Opened %1$s times when it could not be bought. Products like this: %2$s."
+msgstr "Otwarcia, gdy nie dało się go kupić: %1$s. Takich produktów: %2$s."
+
+#. translators: %s: product.
+#: src/hints.js:139
+#, js-format
+msgid "Opened, never ordered: %s"
+msgstr "Oglądany, ale niezamawiany: %s"
+
+#. translators: 1: number of times, 2: number of products.
+#: src/hints.js:144
+#, js-format
+msgid "Opened %1$s times without an order. Products like this: %2$s."
+msgstr "Otwarcia bez ani jednego zamówienia: %1$s. Takich produktów: %2$s."
+
+#. translators: %s: search term.
+#: src/hints.js:161
+#, js-format
+msgid "Searched and not found: “%s”"
+msgstr "Szukają i nie znajdują: „%s”"
+
+#. translators: %s: number of times.
+#: src/hints.js:166
+#, js-format
+msgid "Searched %s time without a result."
+msgid_plural "Searched %s times without a result."
+msgstr[0] "Szukano %s raz, bez wyników."
+msgstr[1] "Szukano %s razy, bez wyników."
+msgstr[2] "Szukano %s razy, bez wyników."
+
+#. translators: %s: page type.
+#: src/hints.js:189
+#, js-format
+msgid "Loads slowly: %s"
+msgstr "Wolno się wczytuje: %s"
+
+#. translators: %s: percentage.
+#: src/hints.js:194
+#, js-format
+msgid "In %s of measured views the main picture or text took more than 4 seconds."
+msgstr "W %s zmierzonych odsłon główne zdjęcie lub tekst pokazały się dopiero po ponad 4 sekundach."
+
+#. translators: %s: address.
+#: src/hints.js:210
+#, js-format
+msgid "Address not found: %s"
+msgstr "Nie ma takiej strony: %s"
+
+#. translators: %s: number of times.
+#: src/hints.js:215
+#, js-format
+msgid "Opened %s time. Redirect it to a page that works."
+msgid_plural "Opened %s times. Redirect it to a page that works."
+msgstr[0] "Otwarto %s raz. Ustaw przekierowanie na działającą stronę."
+msgstr[1] "Otwarto %s razy. Ustaw przekierowanie na działającą stronę."
+msgstr[2] "Otwarto %s razy. Ustaw przekierowanie na działającą stronę."
+
+#. translators: %s: value of yesterday.
+#: src/parts.js:118
+#, js-format
+msgid "yesterday %s"
+msgstr "wczoraj %s"
+
+#. translators: %s: value in the period before.
+#: src/parts.js:123
+#, js-format
+msgid "was %s"
+msgstr "wcześniej %s"
+
+#: src/tabs.js:126
+#: src/tabs.js:187
+#: src/tabs.js:682
+msgid "Sales"
+msgstr "Sprzedaż"
+
+#: src/tabs.js:139
+msgid "Yesterday’s numbers are for the whole day."
+msgstr "Liczby z wczoraj obejmują cały dzień."
+
+#. translators: %d: number of days.
+#: src/tabs.js:145
+#, js-format
+msgid "Compared with the %d days before."
+msgstr "W porównaniu z poprzednim okresem tej samej długości (liczba dni: %d)."
+
+#: src/tabs.js:225
+msgid "Worth checking"
+msgstr "Warto sprawdzić"
+
+#. translators: %s: what will be shown.
+#: src/tabs.js:241
+#, js-format
+msgid "Show: %s"
+msgstr "Pokaż: %s"
+
+#: src/tabs.js:249
+msgid "Show"
+msgstr "Pokaż"
+
+#: src/tabs.js:256
+msgid "Nothing stands out in this period."
+msgstr "W tym okresie nic się nie wyróżnia."
+
+#. translators: %d: number of hidden rows.
+#: src/tabs.js:270
+#, js-format
+msgid "Show %d more"
+msgstr "Pokaż pozostałe (%d)"
+
+#: src/tabs.js:279
+msgid "Where visitors come from"
+msgstr "Skąd przychodzą odwiedzający"
+
+#: src/tabs.js:295
+msgid "Most ordered products"
+msgstr "Najczęściej zamawiane produkty"
+
+#: src/tabs.js:296
+msgid "Pieces ordered."
+msgstr "Zamówione sztuki."
+
+#: src/tabs.js:371
+msgid "Where they come from"
+msgstr "Skąd przychodzą"
+
+#: src/tabs.js:375
+msgid "Sources"
+msgstr "Źródła"
+
+#: src/tabs.js:376
+msgid "The first source of the visitor that day. Orders and their value at the moment of ordering, also the ones cancelled later."
+msgstr "Pierwsze źródło odwiedzającego danego dnia. Zamówienia i ich wartość z chwili złożenia, także później anulowane."
+
+#: src/tabs.js:404
+msgid "The page they entered the shop on."
+msgstr "Strona, na której weszli do sklepu."
+
+#: src/tabs.js:418
+msgid "By type"
+msgstr "Według rodzaju"
+
+#: src/tabs.js:462
+#: src/tabs.js:885
+msgid "Not found"
+msgstr "Nieznalezione"
+
+#: src/tabs.js:492
+msgid "Their device"
+msgstr "Ich urządzenia"
+
+#: src/tabs.js:565
+msgid "Checkout fields"
+msgstr "Pola w kasie"
+
+#: src/tabs.js:569
+msgid "Used"
+msgstr "Używane"
+
+#: src/tabs.js:583
+msgid "Last before leaving"
+msgstr "Ostatnie przed wyjściem"
+
+#: src/tabs.js:627
+msgid "Tried"
+msgstr "Próby"
+
+#: src/tabs.js:637
+msgid "Succeeded"
+msgstr "Udane"
+
+#. translators: %s: number of orders.
+#: src/tabs.js:665
+#, js-format
+msgid "The tables below cover only the latest %s orders."
+msgstr "Tabele poniżej obejmują tylko ostatnie zamówienia (%s)."
+
+#: src/tabs.js:704
+msgid "All attempts. Few that succeed point at a payment that fails or that people give up."
+msgstr "Wszystkie próby. Mało udanych wskazuje na płatność, która zawodzi albo którą ludzie porzucają."
+
+#: src/tabs.js:796
+msgid "The small percentage is additions per opening and clicks per card seen; a product can also be added from a list."
+msgstr "Mały procent to dodania na otwarcie oraz kliknięcia na widzianą kartę; produkt można też dodać prosto z listy."
+
+#: src/tabs.js:817
+msgid "Opened, not ordered"
+msgstr "Oglądane, niezamawiane"
+
+#: src/tabs.js:881
+msgid "What they search for"
+msgstr "Czego szukają"
+
+#: src/tabs.js:894
+msgid "Found"
+msgstr "Znalezione"
+
+#: src/tabs.js:1178
+msgid "Show more"
+msgstr "Pokaż więcej"
+
+#: src/tabs.js:657
+msgid "Without cancelled, failed and unpaid ones. Refunds are taken off the day of the order. Orders typed in by staff and the accounts and addresses left out in the settings are not here."
+msgstr "Bez anulowanych, nieudanych i nieopłaconych. Zwroty odejmują się od dnia zamówienia. Nie ma tu zamówień wpisanych przez obsługę ani kont i adresów wykluczonych w ustawieniach."

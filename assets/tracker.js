@@ -75,7 +75,10 @@
 		const params = new URLSearchParams( window.location.search );
 
 		if ( params.get( 'utm_source' ) ) {
-			return text( params.get( 'utm_source' ) ).toLowerCase();
+			const name = text( params.get( 'utm_source' ) ).toLowerCase();
+
+			// Meta's adverts write the short names.
+			return { fb: 'facebook', ig: 'instagram' }[ name ] || name;
 		}
 
 		if (
@@ -216,8 +219,13 @@
 		const field =
 			element.querySelector( '[id^="validate-error-"]' ) || element;
 
-		return field.id?.startsWith( 'validate-error-' )
-			? fieldName( field.id.slice( 15 ) )
+		if ( field.id?.startsWith( 'validate-error-' ) ) {
+			return fieldName( field.id.slice( 15 ) );
+		}
+
+		// The classic checkout names the field in data-id; a login or coupon error has none.
+		return /^(billing|shipping|account|order)_/.test( element.dataset.id )
+			? fieldName( element.dataset.id )
 			: text( element.textContent );
 	};
 
@@ -230,13 +238,20 @@
 		} );
 
 		document.querySelectorAll( config.errors ).forEach( ( element ) => {
-			const label = element.getClientRects().length
-				? errorLabel( element )
-				: '';
-
-			if ( label ) {
-				once( 'error', productId, label );
+			if ( ! element.getClientRects().length ) {
+				return;
 			}
+
+			// One message may list several errors.
+			const list = [ ...element.querySelectorAll( 'li' ) ];
+
+			( list.length ? list : [ element ] ).forEach( ( one ) => {
+				const label = errorLabel( one );
+
+				if ( label ) {
+					once( 'error', productId, label );
+				}
+			} );
 		} );
 	};
 

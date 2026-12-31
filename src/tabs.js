@@ -8,6 +8,7 @@ import { __, _n, sprintf } from '@wordpress/i18n';
 /**
  * Internal dependencies
  */
+import { getHints } from './hints';
 import {
 	Bar,
 	Bars,
@@ -15,20 +16,25 @@ import {
 	Choice,
 	Columns,
 	Empty,
+	SwitchBox,
 	Table,
 	Tiles,
+	byWeek,
 	columns,
 	duration,
 	languageName,
 	money,
 	number,
+	ratio,
 	share,
 } from './parts';
 import { config } from './report';
 
 // Below this many visits a percentage says little.
 const SMALL_SAMPLE = 100;
-const PRODUCTS_STEP = 50;
+const PRODUCTS_STEP = 25;
+const VISITS_STEP = 10;
+const HINTS = 5;
 
 const withShare = ( n, all ) => (
 	<>
@@ -113,21 +119,214 @@ const SourceTable = ( { label, rows } ) => (
 	/>
 );
 
-export function TrafficTab( { report } ) {
-	const { totals, days, hours, traits } = report;
+const measures = [
+	[ 'visitor', __( 'Visitors', 'isudev-shop-stats' ) ],
+	[ 'add', __( 'Added to cart', 'isudev-shop-stats' ) ],
+	[ 'order', __( 'Orders', 'isudev-shop-stats' ) ],
+	[ 'value', __( 'Sales', 'isudev-shop-stats' ) ],
+];
+
+export function OverviewTab( { report, days, go } ) {
+	const { main, before, sources, products } = report;
 	const [ measure, setMeasure ] = useState( 'visitor' );
-	const measures = [
-		[ 'visitor', __( 'Visitors', 'isudev-shop-stats' ) ],
-		[ 'entry', __( 'Entries', 'isudev-shop-stats' ) ],
-		[ 'add', __( 'Added to cart', 'isudev-shop-stats' ) ],
-		[ 'order', __( 'Orders', 'isudev-shop-stats' ) ],
-		[ 'value', __( 'Value of orders', 'isudev-shop-stats' ) ],
-	];
-	const label = measures.find( ( [ key ] ) => key === measure )[ 1 ];
-	const traitNames = [
-		__( 'Browser', 'isudev-shop-stats' ),
-		__( 'System', 'isudev-shop-stats' ),
-		__( 'Screen width', 'isudev-shop-stats' ),
+	const [ all, setAll ] = useState( false );
+	const hints = getHints( report, number, share );
+	let compared = '';
+
+	if ( before.visitors || before.orders ) {
+		compared =
+			days === 1
+				? __(
+						'Yesterday’s numbers are for the whole day.',
+						'isudev-shop-stats'
+					)
+				: sprintf(
+						/* translators: %d: number of days. */
+						__(
+							'Compared with the %d days before.',
+							'isudev-shop-stats'
+						),
+						days
+					);
+	}
+
+	const bestsellers = products
+		.filter( ( { sold } ) => sold > 0 )
+		.sort( ( a, b ) => b.sold - a.sold )
+		.slice( 0, 5 );
+
+	return (
+		<>
+			<Box
+				title={ __( 'Overview', 'isudev-shop-stats' ) }
+				note={ compared }
+			>
+				<Tiles
+					days={ days }
+					tiles={ [
+						[
+							__( 'Visitors', 'isudev-shop-stats' ),
+							main.visitors,
+							before.visitors,
+							number,
+						],
+						[
+							__( 'Visitors who ordered', 'isudev-shop-stats' ),
+							ratio( main.buyers, main.visitors ),
+							ratio( before.buyers, before.visitors ),
+							( value ) => share( value, 1 ),
+							true,
+						],
+						[
+							__( 'Orders', 'isudev-shop-stats' ),
+							main.orders,
+							before.orders,
+							number,
+						],
+						[
+							__( 'Sales', 'isudev-shop-stats' ),
+							main.value,
+							before.value,
+							money,
+						],
+						[
+							__( 'Average order', 'isudev-shop-stats' ),
+							ratio( main.value, main.orders ),
+							ratio( before.value, before.orders ),
+							money,
+						],
+					] }
+				/>
+				{ days > 1 && (
+					<>
+						<div className="ss-toolbar ss-chart-choice">
+							<Choice
+								label={ __(
+									'What to show',
+									'isudev-shop-stats'
+								) }
+								value={ measure }
+								onChange={ setMeasure }
+								options={ measures }
+							/>
+						</div>
+						<Columns
+							label={
+								measures.find(
+									( [ key ] ) => key === measure
+								)[ 1 ]
+							}
+							rows={ byWeek( report.days, measure ) }
+							format={ measure === 'value' ? money : number }
+						/>
+					</>
+				) }
+			</Box>
+			<Box title={ __( 'Worth checking', 'isudev-shop-stats' ) }>
+				{ hints.length ? (
+					<ul className="ss-hints">
+						{ hints
+							.slice( 0, all ? hints.length : HINTS )
+							.map( ( { key, title, text, tab, view } ) => (
+								<li key={ key }>
+									<div>
+										<strong>{ title }</strong>
+										<span>{ text }</span>
+									</div>
+									<Button
+										variant="secondary"
+										size="compact"
+										aria-label={ sprintf(
+											/* translators: %s: what will be shown. */
+											__(
+												'Show: %s',
+												'isudev-shop-stats'
+											),
+											title
+										) }
+										onClick={ () => go( tab, view ) }
+									>
+										{ __( 'Show', 'isudev-shop-stats' ) }
+									</Button>
+								</li>
+							) ) }
+					</ul>
+				) : (
+					<Empty>
+						{ __(
+							'Nothing stands out in this period.',
+							'isudev-shop-stats'
+						) }
+					</Empty>
+				) }
+				{ hints.length > HINTS && ! all && (
+					<p className="ss-more">
+						<Button
+							variant="tertiary"
+							onClick={ () => setAll( true ) }
+						>
+							{ sprintf(
+								/* translators: %d: number of hidden rows. */
+								__( 'Show %d more', 'isudev-shop-stats' ),
+								hints.length - HINTS
+							) }
+						</Button>
+					</p>
+				) }
+			</Box>
+			<div className="ss-columns">
+				<Box
+					title={ __(
+						'Where visitors come from',
+						'isudev-shop-stats'
+					) }
+				>
+					<Bars
+						rows={ sources
+							.slice( 0, 5 )
+							.map( ( { name, visitors } ) => ( {
+								name,
+								n: visitors,
+							} ) ) }
+						all={ main.visitors }
+					/>
+				</Box>
+				<Box
+					title={ __( 'Most ordered products', 'isudev-shop-stats' ) }
+					note={ __( 'Pieces ordered.', 'isudev-shop-stats' ) }
+				>
+					<Bars
+						rows={ bestsellers.map( ( { name, sold } ) => ( {
+							name,
+							n: sold,
+						} ) ) }
+					/>
+				</Box>
+			</div>
+		</>
+	);
+}
+
+export function TrafficTab( { report, view } ) {
+	const { totals, hours, traits } = report;
+	const all = totals.entry;
+	const read = [
+		[ 'views', __( 'Views', 'isudev-shop-stats' ) ],
+		[
+			'time',
+			__( 'Average time', 'isudev-shop-stats' ),
+			( { time } ) => duration( time ),
+		],
+		[
+			'half',
+			__( 'Got to the middle', 'isudev-shop-stats' ),
+			( { half, views } ) => share( half, views ),
+		],
+		[
+			'full',
+			__( 'Got to the end', 'isudev-shop-stats' ),
+			( { full, views } ) => share( full, views ),
+		],
 	];
 
 	return (
@@ -140,81 +339,136 @@ export function TrafficTab( { report } ) {
 					tiles={ [
 						[
 							__( 'Visitors', 'isudev-shop-stats' ),
-							number( totals.visitor ),
+							totals.visitor,
+							0,
+							number,
 						],
 						[
 							__( 'Page views', 'isudev-shop-stats' ),
-							number( totals.page ),
+							totals.page,
+							0,
+							number,
 						],
 						[
 							__( 'Left after one page', 'isudev-shop-stats' ),
-							share(
+							ratio(
 								totals.visitor - totals.deeper,
 								totals.visitor
 							),
-						],
-						[
-							__( 'Visitors who ordered', 'isudev-shop-stats' ),
-							share(
-								report.funnel[ report.funnel.length - 1 ].n,
-								totals.visitor
-							),
+							0,
+							( value ) => share( value, 1 ),
 						],
 						[
 							__( 'Average time on a page', 'isudev-shop-stats' ),
-							totals.page
-								? duration( totals.time / totals.page )
-								: '–',
+							ratio( totals.time, totals.page ),
+							0,
+							duration,
 						],
 					] }
 				/>
 			</Box>
-			<Box title={ __( 'Day by day', 'isudev-shop-stats' ) }>
-				<div className="ss-toolbar">
-					<Choice
-						label={ __( 'What to show', 'isudev-shop-stats' ) }
-						value={ measure }
-						onChange={ setMeasure }
-						options={ measures }
-					/>
-				</div>
-				<Columns
-					label={ label }
-					rows={ days.map( ( day ) => ( {
-						name: day.name,
-						n: day[ measure ],
-					} ) ) }
-					format={ measure === 'value' ? money : number }
-				/>
-			</Box>
-			<Box
-				title={ __( 'Which source buys', 'isudev-shop-stats' ) }
-				note={ __(
-					'The first source of the visitor that day.',
-					'isudev-shop-stats'
-				) }
-			>
-				<SourceTable
-					label={ __( 'Source', 'isudev-shop-stats' ) }
-					rows={ report.sources }
-				/>
-			</Box>
-			<Box
-				title={ __( 'Campaigns', 'isudev-shop-stats' ) }
-				note={ __(
-					'Links with utm_campaign in the address: newsletters, adverts, posts.',
-					'isudev-shop-stats'
-				) }
-			>
-				<SourceTable
-					label={ __( 'Campaign', 'isudev-shop-stats' ) }
-					rows={ report.camps }
-				/>
-			</Box>
+			<SwitchBox
+				title={ __( 'Where they come from', 'isudev-shop-stats' ) }
+				views={ [
+					{
+						key: 'sources',
+						label: __( 'Sources', 'isudev-shop-stats' ),
+						note: __(
+							'The first source of the visitor that day. Orders and their value at the moment of ordering, also the ones cancelled later.',
+							'isudev-shop-stats'
+						),
+						content: (
+							<SourceTable
+								label={ __( 'Source', 'isudev-shop-stats' ) }
+								rows={ report.sources }
+							/>
+						),
+					},
+					{
+						key: 'campaigns',
+						label: __( 'Campaigns', 'isudev-shop-stats' ),
+						note: __(
+							'Links with utm_campaign in the address: newsletters, adverts, posts.',
+							'isudev-shop-stats'
+						),
+						content: (
+							<SourceTable
+								label={ __( 'Campaign', 'isudev-shop-stats' ) }
+								rows={ report.camps }
+							/>
+						),
+					},
+					{
+						key: 'landings',
+						label: __( 'First page', 'isudev-shop-stats' ),
+						note: __(
+							'The page they entered the shop on.',
+							'isudev-shop-stats'
+						),
+						content: <Bars rows={ report.landings } all={ all } />,
+					},
+				] }
+			/>
+			<SwitchBox
+				title={ __( 'Pages', 'isudev-shop-stats' ) }
+				first={ view }
+				views={ [
+					{
+						key: 'pages',
+						label: __( 'By type', 'isudev-shop-stats' ),
+						note: __(
+							'Fast = the largest picture or text showed up within 2.5 seconds, Google’s limit for a good result. Not every browser measures it.',
+							'isudev-shop-stats'
+						),
+						content: (
+							<Table
+								rows={ report.types }
+								columns={ columns( [
+									[
+										'name',
+										__( 'Page', 'isudev-shop-stats' ),
+										named,
+									],
+									...read,
+									[
+										'good',
+										__( 'Fast', 'isudev-shop-stats' ),
+										( { good, measured } ) =>
+											share( good, measured ),
+									],
+								] ) }
+							/>
+						),
+					},
+					{
+						key: 'contents',
+						label: __( 'Articles and pages', 'isudev-shop-stats' ),
+						content: (
+							<Table
+								rows={ report.contents }
+								columns={ columns( [
+									[
+										'name',
+										__( 'Title', 'isudev-shop-stats' ),
+										named,
+									],
+									...read,
+								] ) }
+							/>
+						),
+					},
+					{
+						key: 'lost',
+						label: __( 'Not found', 'isudev-shop-stats' ),
+						note: __(
+							'Visitors got an error page here. Redirect the ones that repeat.',
+							'isudev-shop-stats'
+						),
+						content: <Bars rows={ report.lost } />,
+					},
+				] }
+			/>
 			<div className="ss-columns">
-				<Box title={ __( 'First page', 'isudev-shop-stats' ) }>
-					<Bars rows={ report.landings } all={ totals.entry } />
-				</Box>
 				<Box
 					title={ __( 'Time of day', 'isudev-shop-stats' ) }
 					note={ __(
@@ -234,24 +488,32 @@ export function TrafficTab( { report } ) {
 						} ) }
 					/>
 				</Box>
-			</div>
-			<div className="ss-columns">
-				{ traits.map( ( rows, index ) => (
-					<Box key={ index } title={ traitNames[ index ] }>
-						<Bars rows={ rows } all={ totals.entry } />
-					</Box>
-				) ) }
-				<Box title={ __( 'Language', 'isudev-shop-stats' ) }>
-					<Bars
-						rows={ Object.entries( report.language )
-							.map( ( [ code, n ] ) => ( {
-								name: languageName( code ),
-								n,
-							} ) )
-							.sort( ( a, b ) => b.n - a.n ) }
-						all={ totals.entry }
-					/>
-				</Box>
+				<SwitchBox
+					title={ __( 'Their device', 'isudev-shop-stats' ) }
+					views={ [
+						[ 'browser', __( 'Browser', 'isudev-shop-stats' ) ],
+						[ 'system', __( 'System', 'isudev-shop-stats' ) ],
+						[ 'screen', __( 'Screen width', 'isudev-shop-stats' ) ],
+						[ 'language', __( 'Language', 'isudev-shop-stats' ) ],
+					].map( ( [ key, label ], index ) => ( {
+						key,
+						label,
+						content: (
+							<Bars
+								rows={
+									traits[ index ] ??
+									Object.entries( report.language )
+										.map( ( [ code, n ] ) => ( {
+											name: languageName( code ),
+											n,
+										} ) )
+										.sort( ( a, b ) => b.n - a.n )
+								}
+								all={ all }
+							/>
+						),
+					} ) ) }
+				/>
 			</div>
 		</>
 	);
@@ -284,47 +546,61 @@ export function FunnelTab( { report } ) {
 	return (
 		<>
 			<Box
-				title={ __( 'All visitors', 'isudev-shop-stats' ) }
-				note={ __(
-					'How often each thing happened. Anonymous totals, also without consent.',
-					'isudev-shop-stats'
-				) }
-			>
-				<Tiles
-					tiles={ [
-						[
-							__( 'Entries to the shop', 'isudev-shop-stats' ),
-							number( totals.entry ),
-						],
-						[
-							__( 'Product views', 'isudev-shop-stats' ),
-							number( totals.product ),
-						],
-						[
-							__( 'Added to cart', 'isudev-shop-stats' ),
-							number( totals.add ),
-						],
-						[
-							__( 'Checkout views', 'isudev-shop-stats' ),
-							number( totals.checkout ),
-						],
-						[
-							__( 'Orders placed', 'isudev-shop-stats' ),
-							number( totals.order ),
-						],
-						[
-							__( 'Value of orders', 'isudev-shop-stats' ),
-							money( totals.value ),
-						],
-					] }
-				/>
-			</Box>
-			<Box
 				title={ __( 'Path to an order', 'isudev-shop-stats' ) }
 				note={ note }
 			>
 				<Funnel steps={ funnel } />
 			</Box>
+			<div className="ss-columns">
+				<Box
+					title={ __( 'Errors shown', 'isudev-shop-stats' ) }
+					note={ __(
+						'A field name means that field was empty or wrong. All pages, all visitors.',
+						'isudev-shop-stats'
+					) }
+				>
+					<Bars rows={ report.errors } />
+				</Box>
+				<SwitchBox
+					title={ __( 'Checkout fields', 'isudev-shop-stats' ) }
+					views={ [
+						{
+							key: 'fields',
+							label: __( 'Used', 'isudev-shop-stats' ),
+							note: __(
+								'Share of all checkout views in which the field was used.',
+								'isudev-shop-stats'
+							),
+							content: (
+								<Bars
+									rows={ report.fields }
+									all={ totals.checkout }
+								/>
+							),
+						},
+						{
+							key: 'last',
+							label: __(
+								'Last before leaving',
+								'isudev-shop-stats'
+							),
+							note: __(
+								'Visits that opened the checkout, filled something in and did not order; consent only.',
+								'isudev-shop-stats'
+							),
+							content: (
+								<Bars
+									rows={ report.last }
+									all={ report.last.reduce(
+										( sum, { n } ) => sum + n,
+										0
+									) }
+								/>
+							),
+						},
+					] }
+				/>
+			</div>
 			<Box
 				title={ __( 'Last page before leaving', 'isudev-shop-stats' ) }
 				note={ __( 'Visitors without an order.', 'isudev-shop-stats' ) }
@@ -338,96 +614,36 @@ export function FunnelTab( { report } ) {
 	);
 }
 
-export function PagesTab( { report } ) {
-	const read = [
-		[ 'views', __( 'Views', 'isudev-shop-stats' ) ],
-		[
-			'time',
-			__( 'Average time', 'isudev-shop-stats' ),
-			( { time } ) => duration( time ),
-		],
-		[
-			'half',
-			__( 'Got to the middle', 'isudev-shop-stats' ),
-			( { half, views } ) => share( half, views ),
-		],
-		[
-			'full',
-			__( 'Got to the end', 'isudev-shop-stats' ),
-			( { full, views } ) => share( full, views ),
-		],
-	];
-
-	return (
-		<>
-			<Box
-				title={ __( 'How pages are read', 'isudev-shop-stats' ) }
-				note={ __(
-					'Fast = the largest picture or text showed up within 2.5 seconds, Google’s limit for a good result. Not every browser measures it.',
-					'isudev-shop-stats'
-				) }
-			>
-				<Table
-					rows={ report.types }
-					columns={ columns( [
-						[ 'name', __( 'Page', 'isudev-shop-stats' ), named ],
-						...read,
-						[
-							'good',
-							__( 'Fast', 'isudev-shop-stats' ),
-							( { good, measured } ) => share( good, measured ),
-						],
-					] ) }
-				/>
-			</Box>
-			<Box title={ __( 'Articles and pages', 'isudev-shop-stats' ) }>
-				<Table
-					rows={ report.contents }
-					columns={ columns( [
-						[ 'name', __( 'Title', 'isudev-shop-stats' ), named ],
-						...read,
-					] ) }
-				/>
-			</Box>
-			<Box
-				title={ __( 'Addresses not found', 'isudev-shop-stats' ) }
-				note={ __(
-					'Visitors got an error page here. Redirect the ones that repeat.',
-					'isudev-shop-stats'
-				) }
-			>
-				<Bars rows={ report.lost } />
-			</Box>
-		</>
-	);
-}
-
 export function OrdersTab( { report } ) {
 	const { total, limit, shipping, payment, coupons, cities, accounts } =
 		report.orders;
-	const table = ( label, rows, paid = false ) => (
+	const { orders, value: sales } = report.main;
+	const table = ( label, list, paid = false ) => (
 		<Table
-			rows={ rows }
+			rows={ paid ? list : list.filter( ( row ) => row.sales ) }
 			columns={ columns( [
 				[ 'name', label, named ],
-				[
-					'n',
-					__( 'Orders', 'isudev-shop-stats' ),
-					( { n } ) => withShare( n, total.n ),
-				],
+				paid
+					? [ 'n', __( 'Tried', 'isudev-shop-stats' ) ]
+					: [
+							'sales',
+							__( 'Orders', 'isudev-shop-stats' ),
+							( row ) => withShare( row.sales, total.sales ),
+						],
 				...( paid
 					? [
 							[
-								'paid',
-								__( 'Paid or accepted', 'isudev-shop-stats' ),
-								( row ) => withShare( row.paid, row.n ),
+								'sales',
+								__( 'Succeeded', 'isudev-shop-stats' ),
+								( row ) => withShare( row.sales, row.n ),
 							],
 						]
 					: [] ),
 				[
 					'value',
 					__( 'Average order', 'isudev-shop-stats' ),
-					( { value, n } ) => money( value / n ),
+					( row ) =>
+						row.sales ? money( row.value / row.sales ) : '–',
 				],
 			] ) }
 		/>
@@ -439,7 +655,7 @@ export function OrdersTab( { report } ) {
 				title={ __( 'Orders', 'isudev-shop-stats' ) }
 				note={
 					__(
-						'Read from the orders themselves, also from before this plugin. Orders typed in by staff and the accounts and addresses left out in the settings are not here.',
+						'Without cancelled, failed and unpaid ones. Refunds are taken off the day of the order. Orders typed in by staff and the accounts and addresses left out in the settings are not here.',
 						'isudev-shop-stats'
 					) +
 					( total.n >= limit
@@ -447,7 +663,7 @@ export function OrdersTab( { report } ) {
 							sprintf(
 								/* translators: %s: number of orders. */
 								__(
-									'Only the latest %s orders.',
+									'The tables below cover only the latest %s orders.',
 									'isudev-shop-stats'
 								),
 								number( limit )
@@ -459,29 +675,23 @@ export function OrdersTab( { report } ) {
 					tiles={ [
 						[
 							__( 'Orders', 'isudev-shop-stats' ),
-							number( total.n ),
+							orders,
+							0,
+							number,
 						],
-						[
-							__( 'Paid or accepted', 'isudev-shop-stats' ),
-							share( total.paid, total.n ),
-						],
-						[
-							__( 'Value of orders', 'isudev-shop-stats' ),
-							money( total.value ),
-						],
+						[ __( 'Sales', 'isudev-shop-stats' ), sales, 0, money ],
 						[
 							__( 'Average order', 'isudev-shop-stats' ),
-							total.n ? money( total.value / total.n ) : '–',
+							ratio( sales, orders ),
+							0,
+							money,
 						],
 						[
 							__( 'Pieces per order', 'isudev-shop-stats' ),
-							total.n
-								? number(
-										Math.round(
-											( 10 * total.items ) / total.n
-										) / 10
-									)
-								: '–',
+							ratio( total.items, total.sales ),
+							0,
+							( value ) =>
+								number( Math.round( 10 * value ) / 10 ),
 						],
 					] }
 				/>
@@ -492,7 +702,7 @@ export function OrdersTab( { report } ) {
 			<Box
 				title={ __( 'Payment methods', 'isudev-shop-stats' ) }
 				note={ __(
-					'A low share of paid orders points at a payment that fails or that people give up.',
+					'All attempts. Few that succeed point at a payment that fails or that people give up.',
 					'isudev-shop-stats'
 				) }
 			>
@@ -513,9 +723,9 @@ export function OrdersTab( { report } ) {
 	);
 }
 
-export function ProductsTab( { report } ) {
+function ProductTable( { report, view } ) {
 	const [ search, setSearch ] = useState( '' );
-	const [ show, setShow ] = useState( 'all' );
+	const [ show, setShow ] = useState( view || 'all' );
 	const [ sort, setSort ] = useState( { key: 'open', up: false } );
 	const [ limit, setLimit ] = useState( PRODUCTS_STEP );
 
@@ -524,9 +734,12 @@ export function ProductsTab( { report } ) {
 
 		return report.products
 			.filter(
-				( { name, open, sold } ) =>
+				( { name, open, sold, gone } ) =>
 					( ! words || name.toLowerCase().includes( words ) ) &&
-					( show === 'all' || ( open >= 5 && ! sold ) )
+					( show === 'all' ||
+						( show === 'gone'
+							? gone > 0
+							: open - gone >= 5 && ! sold ) )
 			)
 			.sort( ( a, b ) =>
 				sort.up
@@ -536,40 +749,24 @@ export function ProductsTab( { report } ) {
 	}, [ report, search, show, sort ] );
 
 	const numbers = [
+		[ 'open', __( 'Opened', 'isudev-shop-stats' ) ],
 		[
-			'see',
-			__( 'Seen in lists', 'isudev-shop-stats' ),
-			( { see } ) => number( see ),
+			'add',
+			__( 'Added to cart', 'isudev-shop-stats' ),
+			( { add, open } ) => withShare( add, open ),
 		],
+		[ 'sold', __( 'Pieces ordered', 'isudev-shop-stats' ) ],
+		[ 'gone', __( 'Opened when sold out', 'isudev-shop-stats' ) ],
+		[ 'see', __( 'Seen in lists', 'isudev-shop-stats' ) ],
 		[
 			'pick',
 			__( 'Clicked in lists', 'isudev-shop-stats' ),
 			( { pick, see } ) => withShare( pick, see ),
 		],
 		[
-			'open',
-			__( 'Opened', 'isudev-shop-stats' ),
-			( { open } ) => number( open ),
-		],
-		[
-			'gone',
-			__( 'Opened when sold out', 'isudev-shop-stats' ),
-			( { gone } ) => number( gone ),
-		],
-		[
 			'time',
 			__( 'Average time', 'isudev-shop-stats' ),
 			( { time, open } ) => ( open ? duration( time ) : '–' ),
-		],
-		[
-			'add',
-			__( 'Added to cart', 'isudev-shop-stats' ),
-			( { add, open } ) => withShare( add, open ),
-		],
-		[
-			'sold',
-			__( 'Pieces ordered', 'isudev-shop-stats' ),
-			( { sold } ) => number( sold ),
 		],
 	].map( ( [ key, label, render ] ) => {
 		const active = sort.key === key;
@@ -577,7 +774,7 @@ export function ProductsTab( { report } ) {
 
 		return {
 			key,
-			render,
+			render: render || ( ( row ) => number( row[ key ] ) ),
 			sorted: active ? direction : undefined,
 			label: (
 				<Button
@@ -597,7 +794,7 @@ export function ProductsTab( { report } ) {
 		<Box
 			title={ __( 'Products', 'isudev-shop-stats' ) }
 			note={ __(
-				'All visitors. The small percentage is clicks per card seen and additions per opening; a product can also be added from a list.',
+				'The small percentage is additions per opening and clicks per card seen; a product can also be added from a list.',
 				'isudev-shop-stats'
 			) }
 		>
@@ -617,10 +814,11 @@ export function ProductsTab( { report } ) {
 						[ 'all', __( 'All', 'isudev-shop-stats' ) ],
 						[
 							'unsold',
-							__(
-								'Opened 5 times or more, no orders',
-								'isudev-shop-stats'
-							),
+							__( 'Opened, not ordered', 'isudev-shop-stats' ),
+						],
+						[
+							'gone',
+							__( 'Opened when sold out', 'isudev-shop-stats' ),
 						],
 					] }
 				/>
@@ -674,19 +872,30 @@ export function ProductsTab( { report } ) {
 	);
 }
 
-export function ClicksTab( { report } ) {
+export function ProductsTab( { report, view } ) {
 	return (
 		<>
+			<ProductTable report={ report } view={ view } />
 			<div className="ss-columns">
-				<Box
-					title={ __( 'What they click', 'isudev-shop-stats' ) }
-					note={ __(
-						'Counted once per page view.',
-						'isudev-shop-stats'
-					) }
-				>
-					<Bars rows={ report.clicks } />
-				</Box>
+				<SwitchBox
+					title={ __( 'What they search for', 'isudev-shop-stats' ) }
+					views={ [
+						{
+							key: 'none',
+							label: __( 'Not found', 'isudev-shop-stats' ),
+							note: __(
+								'What people wanted and did not find.',
+								'isudev-shop-stats'
+							),
+							content: <Bars rows={ report.none } />,
+						},
+						{
+							key: 'found',
+							label: __( 'Found', 'isudev-shop-stats' ),
+							content: <Bars rows={ report.found } />,
+						},
+					] }
+				/>
 				<Box
 					title={ __(
 						'Where product cards work',
@@ -718,6 +927,33 @@ export function ClicksTab( { report } ) {
 							},
 						] }
 					/>
+				</Box>
+			</div>
+			<Box
+				title={ __( 'Viewed together', 'isudev-shop-stats' ) }
+				note={ __(
+					'Products opened in the same visit, at least twice; consent only. Good candidates for upsells.',
+					'isudev-shop-stats'
+				) }
+			>
+				<Bars rows={ report.loyalty.pairs.slice( 0, 10 ) } />
+			</Box>
+		</>
+	);
+}
+
+export function ClicksTab( { report } ) {
+	return (
+		<>
+			<div className="ss-columns">
+				<Box
+					title={ __( 'What they click', 'isudev-shop-stats' ) }
+					note={ __(
+						'Counted once per page view.',
+						'isudev-shop-stats'
+					) }
+				>
+					<Bars rows={ report.clicks } />
 				</Box>
 			</div>
 			<Box
@@ -756,71 +992,7 @@ export function ClicksTab( { report } ) {
 	);
 }
 
-export function SearchTab( { report } ) {
-	return (
-		<div className="ss-columns">
-			<Box
-				title={ __( 'Searched without results', 'isudev-shop-stats' ) }
-				note={ __(
-					'What people wanted and did not find.',
-					'isudev-shop-stats'
-				) }
-			>
-				<Bars rows={ report.none } />
-			</Box>
-			<Box title={ __( 'Searched with results', 'isudev-shop-stats' ) }>
-				<Bars rows={ report.found } />
-			</Box>
-		</div>
-	);
-}
-
-export function CheckoutTab( { report } ) {
-	return (
-		<>
-			<div className="ss-columns">
-				<Box
-					title={ __(
-						'Last field before leaving',
-						'isudev-shop-stats'
-					) }
-					note={ __(
-						'Visits that opened the checkout, filled something in and did not order; consent only.',
-						'isudev-shop-stats'
-					) }
-				>
-					<Bars
-						rows={ report.last }
-						all={ report.last.reduce(
-							( sum, { n } ) => sum + n,
-							0
-						) }
-					/>
-				</Box>
-				<Box
-					title={ __( 'Errors shown', 'isudev-shop-stats' ) }
-					note={ __(
-						'A field name means that field was empty or wrong. All pages, all visitors.',
-						'isudev-shop-stats'
-					) }
-				>
-					<Bars rows={ report.errors } />
-				</Box>
-			</div>
-			<Box
-				title={ __( 'Fields used', 'isudev-shop-stats' ) }
-				note={ __(
-					'Share of all checkout views in which the field was used.',
-					'isudev-shop-stats'
-				) }
-			>
-				<Bars rows={ report.fields } all={ report.totals.checkout } />
-			</Box>
-		</>
-	);
-}
-
-function Loyalty( { types, orders, days, visits, sources, pairs } ) {
+function Loyalty( { types, orders, days, visits, sources } ) {
 	return (
 		<>
 			<Box
@@ -891,21 +1063,13 @@ function Loyalty( { types, orders, days, visits, sources, pairs } ) {
 					<Bars rows={ sources } all={ orders } />
 				</Box>
 			</div>
-			<Box
-				title={ __( 'Viewed together', 'isudev-shop-stats' ) }
-				note={ __(
-					'Products opened in the same visit, at least twice; consent only. Good candidates for upsells.',
-					'isudev-shop-stats'
-				) }
-			>
-				<Bars rows={ pairs } />
-			</Box>
 		</>
 	);
 }
 
 export function VisitsTab( { report } ) {
 	const [ show, setShow ] = useState( 'all' );
+	const [ limit, setLimit ] = useState( VISITS_STEP );
 	const { add, order } = config.visitSteps;
 	const visits = report.visits
 		.filter(
@@ -919,7 +1083,6 @@ export function VisitsTab( { report } ) {
 
 	return (
 		<>
-			<Loyalty { ...report.loyalty } />
 			<Box
 				title={ __( 'Latest visits', 'isudev-shop-stats' ) }
 				note={ sprintf(
@@ -954,7 +1117,7 @@ export function VisitsTab( { report } ) {
 					/>
 				</div>
 				{ ! visits.length && <Empty /> }
-				{ visits.map( ( visit, index ) => (
+				{ visits.slice( 0, limit ).map( ( visit, index ) => (
 					<PanelBody
 						key={ `${ show }-${ index }` }
 						initialOpen={ false }
@@ -1006,7 +1169,18 @@ export function VisitsTab( { report } ) {
 						</ol>
 					</PanelBody>
 				) ) }
+				{ visits.length > limit && (
+					<p className="ss-more">
+						<Button
+							variant="tertiary"
+							onClick={ () => setLimit( limit + VISITS_STEP ) }
+						>
+							{ __( 'Show more', 'isudev-shop-stats' ) }
+						</Button>
+					</p>
+				) }
 			</Box>
+			<Loyalty { ...report.loyalty } />
 		</>
 	);
 }

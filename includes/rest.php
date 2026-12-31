@@ -16,7 +16,7 @@ defined( 'ABSPATH' ) || exit;
 const CAPABILITY = 'view_woocommerce_reports';
 const REPORT     = '/isudev-shop-stats/v1/report';
 const SAVE       = '/isudev-shop-stats/v1/settings';
-const PERIODS    = [ 1, 7, 30, 90 ];
+const PERIODS    = [ 1, 7, 30, 90, 365 ];
 
 \add_action( 'rest_api_init', __NAMESPACE__ . '\\do_register_routes' );
 
@@ -120,20 +120,30 @@ function own_range(): string {
 }
 
 /**
- * Labels as a list with shown names.
+ * Labels as a list with shown names. Labels with the same name (city of the billing and of the shipping address) become
+ * one row.
  *
  * @param array<array-key, int> $labels Stored label => number.
  * @param bool                  $raw    Show the label as it is (search terms).
  * @return array<int, array{name: string, n: int}>
  */
 function get_named( array $labels, bool $raw = false ): array {
+	$names = [];
+
+	foreach ( $labels as $label => $n ) {
+		$name           = $raw ? (string) $label : label_name( (string) $label );
+		$names[ $name ] = ( $names[ $name ] ?? 0 ) + $n;
+	}
+
+	\arsort( $names );
+
 	return \array_map(
-		static fn( $label, $n ) => [
-			'name' => $raw ? (string) $label : label_name( (string) $label ),
+		static fn( $name, $n ) => [
+			'name' => (string) $name,
 			'n'    => $n,
 		],
-		\array_keys( $labels ),
-		$labels
+		\array_keys( $names ),
+		$names
 	);
 }
 
@@ -192,7 +202,7 @@ function get_visit_rows( string $from, string $device ): array {
 		$rows[] = [
 			'date'   => (string) \mysql2date( 'j M, H:i', $visit['started'] ),
 			'device' => $visit['device'],
-			'source' => '' === $visit['source'] ? \__( 'Unknown', 'isudev-shop-stats' ) : label_name( $visit['source'] ),
+			'source' => source_name( $visit['source'] ),
 			'pages'  => (int) $visit['pages'],
 			'step'   => (int) $visit['step'],
 			'result' => step_name( (int) $visit['step'] ),
@@ -222,7 +232,7 @@ function get_visit_rows( string $from, string $device ): array {
 function get_source_rows( string $kind, string $from, string $device ): array {
 	return \array_map(
 		static fn( $row ) => [
-			'name'     => 'from' === $kind ? label_name( $row['label'] ) : $row['label'],
+			'name'     => 'from' === $kind ? source_name( $row['label'] ) : $row['label'],
 			'visitors' => (int) $row['visitors'],
 			'carts'    => (int) $row['carts'],
 			'orders'   => (int) $row['orders'],
@@ -271,25 +281,27 @@ function get_page_rows( string $kind, string $from, string $device ): array {
 /**
  * Every day of the period, also the empty ones.
  *
- * @param string $from   First day.
- * @param string $device Device.
+ * @param string                                     $from   First day.
+ * @param string                                     $device Device.
+ * @param array<string, array{n: int, value: float}> $sales  See get_order_sums().
  * @return array<int, array<string, mixed>>
  */
-function get_day_rows( string $from, string $device ): array {
+function get_day_rows( string $from, string $device, array $sales ): array {
 	$days = get_days( $from, $device );
 	$rows = [];
 
 	$now = now();
 
 	for ( $day = new \DateTimeImmutable( $from, \wp_timezone() ); $day <= $now; $day = $day->modify( '+1 day' ) ) {
-		$row    = $days[ $day->format( 'Y-m-d' ) ] ?? [];
+		$date   = $day->format( 'Y-m-d' );
+		$row    = $days[ $date ] ?? [];
 		$rows[] = [
 			'name'    => (string) \wp_date( 'D, j M', $day->getTimestamp() ),
 			'visitor' => $row['visitor'] ?? 0,
 			'entry'   => $row['entry'] ?? 0,
 			'add'     => $row['add'] ?? 0,
-			'order'   => $row['order'] ?? 0,
-			'value'   => ( $row['value'] ?? 0 ) / 100,
+			'order'   => $sales[ $date ]['n'] ?? 0,
+			'value'   => \round( $sales[ $date ]['value'] ?? 0, 2 ),
 		];
 	}
 
@@ -337,7 +349,7 @@ function get_loyalty( string $from, string $device ): array {
 		),
 		'sources' => \array_map(
 			static fn( $source, $n ) => [
-				'name' => '' === (string) $source ? \__( 'Unknown', 'isudev-shop-stats' ) : label_name( (string) $source ),
+				'name' => source_name( (string) $source ),
 				'n'    => $n,
 			],
 			\array_keys( $sources ),
@@ -354,6 +366,22 @@ function get_loyalty( string $from, string $device ): array {
 }
 
 /**
+ * Main numbers of a period.
+ *
+ * @param array<string, int>                         $totals See get_totals().
+ * @param array<string, array{n: int, value: float}> $sales  See get_order_sums(); only days of the period.
+ * @return array{visitors: int, buyers: int, orders: int, value: float}
+ */
+function get_main( array $totals, array $sales ): array {
+	return [
+		'visitors' => $totals['visitor'] ?? 0,
+		'buyers'   => $totals[ 'reach:' . STEP_ORDER ] ?? 0,
+		'orders'   => (int) \array_sum( \array_column( $sales, 'n' ) ),
+		'value'    => \round( \array_sum( \array_column( $sales, 'value' ) ), 2 ),
+	];
+}
+
+/**
  * The whole report.
  *
  * @param int    $days   Number of days up to today.
@@ -361,28 +389,50 @@ function get_loyalty( string $from, string $device ): array {
  * @return array<string, mixed>
  */
 function get_report( int $days, string $device ): array {
-	$from   = now()->modify( '-' . ( $days - 1 ) . ' days' )->format( 'Y-m-d' );
-	$first  = get_first_day();
-	$totals = get_totals( $from, $device );
-	$funnel = get_funnel( $from, $device );
-	$types  = get_page_types( $from, $device );
+	$from     = now()->modify( '-' . ( $days - 1 ) . ' days' )->format( 'Y-m-d' );
+	$previous = now()->modify( '-' . ( 2 * $days - 1 ) . ' days' )->format( 'Y-m-d' );
+	$first    = get_first_day();
+	$totals   = get_totals( $from, $device );
+	$funnel   = get_funnel( $totals );
+	$types    = get_page_types( $from, $device );
+	$sales    = get_order_sums( $previous, $device );
+	$current  = \array_filter( $sales, static fn( $day ) => $day >= $from, ARRAY_FILTER_USE_KEY );
+	$before   = get_main( get_totals( $previous, $device, $from ), \array_diff_key( $sales, $current ) );
+
+	// Visitors are compared only when the whole previous period was counted; orders go back further.
+	if ( '' === $first || $first > $previous ) {
+		$before['visitors'] = 0;
+		$before['buyers']   = 0;
+	}
 
 	return [
 		'empty'    => '' === $first,
 		'since'    => $first > $from ? (string) \mysql2date( 'j F Y', $first ) : '',
+		'main'     => get_main( $totals, $current ),
+		'before'   => $before,
+		'devices'  => \array_map(
+			static function ( $one ) use ( $from ): array {
+				$sums = get_totals( $from, $one );
+
+				return [
+					'visitors' => $sums['visitor'] ?? 0,
+					'buyers'   => $sums[ 'reach:' . STEP_ORDER ] ?? 0,
+				];
+			},
+			[
+				'm' => 'm',
+				'd' => 'd',
+			]
+		),
 		'totals'   => [
 			'visitor'  => $totals['visitor'] ?? 0,
 			'deeper'   => $totals['deeper'] ?? 0,
 			'entry'    => $totals['entry'] ?? 0,
 			'page'     => \array_sum( \array_filter( $totals, static fn( $name ) => \str_starts_with( $name, 'page:' ), ARRAY_FILTER_USE_KEY ) ),
 			'time'     => $totals['time'] ?? 0,
-			'product'  => $totals['page:product'] ?? 0,
-			'add'      => $totals['add'] ?? 0,
 			'checkout' => $totals['page:checkout'] ?? 0,
-			'order'    => $totals['order'] ?? 0,
-			'value'    => ( $totals['value'] ?? 0 ) / 100,
 		],
-		'days'     => get_day_rows( $from, $device ),
+		'days'     => get_day_rows( $from, $device, $current ),
 		'hours'    => get_labels( 'hour', $from, $device ),
 		'landings' => get_page_rows( 'landing', $from, $device ),
 		'camps'    => get_source_rows( 'camp', $from, $device ),
@@ -391,6 +441,7 @@ function get_report( int $days, string $device ): array {
 		'types'    => \array_map(
 			static fn( $page, $row ) => [ 'name' => page_name( (string) $page ) ] + get_read( $row['page'], $row['time'] ?? 0, $row[50] ?? 0, $row[100] ?? 0 ) + [
 				'good'     => $row['good'] ?? 0,
+				'poor'     => $row['poor'] ?? 0,
 				'measured' => ( $row['good'] ?? 0 ) + ( $row['fair'] ?? 0 ) + ( $row['poor'] ?? 0 ),
 			],
 			\array_keys( $types ),
@@ -416,7 +467,6 @@ function get_report( int $days, string $device ): array {
 			$funnel
 		),
 		'exits'    => get_page_rows( 'exit', $from, $device ),
-		'entries'  => get_named( get_labels( 'entry', $from, $device, 15 ) ),
 		'sources'  => get_source_rows( 'from', $from, $device ),
 		'products' => get_product_rows( $from, $device ),
 		'clicks'   => get_named( get_labels( 'click', $from, $device, 40 ) ),
